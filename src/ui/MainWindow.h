@@ -1,0 +1,55 @@
+// The program's window: its menus (QTC-10), its About box (QTC-06), the display language changed live (QTC-09), a
+// change not saved never lost without asking (QTC-11).
+#pragma once
+
+#include "app/Manifest.h"
+
+#include <QMainWindow>
+#include <functional>
+
+class QLabel;
+class QMenu;
+class QActionGroup;
+
+namespace app {
+class Language;
+}
+
+namespace ui {
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    MainWindow(app::Manifest manifest, app::Language* language, QWidget* parent = nullptr);
+
+    /// QTC-11: whether something is not saved yet; the title shows it.
+    void setModified(bool modified);
+    bool isModified() const { return modified_; }
+    /// QTC-11: asks whether to lose what is not saved (a dialog; the tests give their own answer).
+    void setAskDiscard(std::function<bool()> ask) { askDiscard_ = std::move(ask); }
+    /// QTC-11: true when nothing is lost, or the user accepts to lose it.
+    bool mayDiscard();
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+    void changeEvent(QEvent* event) override;
+
+private:
+    void build();
+    void translate();
+    void about();
+
+    app::Manifest manifest_;
+    app::Language* language_;
+    bool modified_ = false;
+    std::function<bool()> askDiscard_;
+    QLabel* hello_ = nullptr;
+    QMenu* file_ = nullptr;
+    QMenu* languages_ = nullptr;
+    QMenu* help_ = nullptr;
+    QAction* quit_ = nullptr;
+    QAction* about_ = nullptr;
+    QActionGroup* languageGroup_ = nullptr;
+};
+
+} // namespace ui

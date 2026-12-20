@@ -1,0 +1,48 @@
+# The manifest of shortcut (QTC-01, QTC-14): read by the program at startup, and by RICA to manage it.
+
+[program]
+name = "shortcut"
+prefix = "REQ"
+description = "Manage shortcut of JYVUIX"
+version = "0.1.0"
+data_language = "en"
+default_display_language = "en"
+
+[template]
+name = "qt-cpp"
+version = "0.1.0"
+prefix = "QTC"
+
+[encoding]
+bug = "BUG"
+change = "CHG"
+constraint = "VAL"
+deviation = "DEV"
+draft = "DRF"
+note = "NOTE"
+plan = "PLN"
+question = "QST"
+requirement = "REQ"
+source = "SRC"
+
+# QTC-14 { what RICA needs to manage the program: the layers of the code, the files the red thread does not read, the
+# levels of branches with the commands that build, test and launch it. No [service] nor [database]: a desktop
+# program (RICA-51). } QTC-14
+[branches]
+production = "main"
+candidate = "rc"
+tests = ["cmake --preset debug", "cmake --build --preset debug", "ctest --preset debug"]
+run = ["cmake --preset debug", "cmake --build --preset debug", "build/debug/shortcut"]
+clean = ["rm -rf build"]
+
+[layers]
+ui = ["src/ui/**", "i18n/**"]
+service = ["src/app/**", "src/main.cpp"]
+test = ["tests/**"]
+
+[index]
+ignore = ["i18n/**"]
+
+# QTC-03: the code files allowed beyond 300 lines, each with its reason: ["path", "reason"].
+[small_files]
+exceptions = []
