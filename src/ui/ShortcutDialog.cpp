@@ -39,10 +39,18 @@ void ShortcutDialog::accept() {
     QDialog::accept();
 }
 
-std::optional<std::pair<QString, QString>> ShortcutDialog::ask(QWidget* parent, const QString& title) {
+std::optional<std::pair<QString, QString>> ShortcutDialog::ask(QWidget* parent, const QString& title,
+                                                               const QString& name, const QString& action) {
     ShortcutDialog dialog(title, parent);
+    dialog.setShortcut(name, action); // REQ-08
     if (dialog.exec() != QDialog::Accepted) return std::nullopt;
     return std::make_pair(dialog.name_->text(), dialog.action_->text());
+}
+
+// REQ-08 { the shortcut edited, shown first }
+void ShortcutDialog::setShortcut(const QString& name, const QString& action) {
+    name_->setText(name);
+    action_->setText(action);
 }
 
 QString ShortcutDialog::reason(app::ShortcutFile::Problem problem) {

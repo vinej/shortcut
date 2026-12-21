@@ -72,3 +72,6 @@ program_test(comment_test tests/ui/CommentTest.cpp)
 # REQ-06 {
 program_test(add_shortcut_test tests/ui/AddShortcutTest.cpp)
 # } REQ-06
+# REQ-08 {
+program_test(edit_shortcut_test tests/ui/EditShortcutTest.cpp)
+# } REQ-08

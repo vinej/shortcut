@@ -47,6 +47,9 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
     };
     // } REQ-07
     askShortcut_ = [this] { return ShortcutDialog::ask(this, tr("Add a shortcut")); }; // REQ-06
+    askEditShortcut_ = [this](const Shortcut& s) { // REQ-08
+        return ShortcutDialog::ask(this, tr("Edit the shortcut"), s.first, s.second);
+    };
     build();
     translate();
     resize(800, 500);
@@ -79,15 +82,7 @@ void MainWindow::build() {
     quit_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Q), this, &QWidget::close);
     quit_->setObjectName("quit");
 
-    // REQ-07 { only a file open gets a comment }
-    edit_ = menuBar()->addMenu(QString());
-    addComment_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_M), this, &MainWindow::comment);
-    addComment_->setObjectName("add_comment");
-    addComment_->setEnabled(false);
-    // REQ-06 { only a file open gets a shortcut }
-    addShortcut_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_K), this, &MainWindow::shortcut);
-    addShortcut_->setObjectName("add_shortcut");
-    addShortcut_->setEnabled(false);
+    buildEdit(); // the Edit menu, in MainWindowEdit.cpp (QTC-03)
 
     languages_ = menuBar()->addMenu(QString());
     languageGroup_ = new QActionGroup(this);
@@ -127,6 +122,7 @@ void MainWindow::translate() {
     edit_->setTitle(tr("&Edit"));                  // REQ-07
     addComment_->setText(tr("Add a &comment...")); // REQ-07
     addShortcut_->setText(tr("Add a &shortcut...")); // REQ-06
+    editShortcut_->setText(tr("&Edit the shortcut...")); // REQ-08
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
         a->setText(a->data() == "fr" ? QString("Français") : QString("English")); // each language by its own name
@@ -279,12 +275,14 @@ bool MainWindow::closeFile() {
 }
 // } REQ-11
 
-// the actions that need a file open: saved (REQ-10), closed (REQ-11), a comment (REQ-07) or a shortcut (REQ-06) added
+// the actions that need a file open: saved (REQ-10), closed (REQ-11), a comment (REQ-07) or a shortcut (REQ-06) added,
+// a shortcut edited (REQ-08)
 void MainWindow::setFileOpen(bool open) {
     save_->setEnabled(open);
     close_->setEnabled(open);
     addComment_->setEnabled(open);
     addShortcut_->setEnabled(open);
+    editShortcut_->setEnabled(open);
 }
 
 // the Edit menu's actions are in MainWindowEdit.cpp (QTC-03)

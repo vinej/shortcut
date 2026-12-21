@@ -32,6 +32,9 @@
     <message><source>Add a &amp;shortcut...</source><translation>Ajouter un &amp;raccourci...</translation></message>
     <message><source>Add a shortcut</source><translation>Ajouter un raccourci</translation></message>
     <message><source>The shortcut cannot be added.</source><translation>Le raccourci ne peut pas être ajouté.</translation></message>
+    <message><source>&amp;Edit the shortcut...</source><translation>&amp;Modifier le raccourci...</translation></message>
+    <message><source>Edit the shortcut</source><translation>Modifier le raccourci</translation></message>
+    <message><source>The shortcut cannot be changed.</source><translation>Le raccourci ne peut pas être modifié.</translation></message>
     <message><source>&amp;Language</source><translation>&amp;Langue</translation></message>
     <message><source>&amp;Help</source><translation>&amp;Aide</translation></message>
     <message><source>&amp;About %1</source><translation>À &amp;propos de %1</translation></message>
