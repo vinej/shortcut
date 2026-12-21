@@ -19,6 +19,7 @@
     <message><source>The shortcut file cannot be created.</source><translation>Le fichier de raccourcis ne peut pas être créé.</translation></message>
     <message><source>&amp;Open...</source><translation>&amp;Ouvrir...</translation></message>
     <message><source>The shortcut file cannot be opened.</source><translation>Le fichier de raccourcis ne peut pas être ouvert.</translation></message>
+    <message><source>The shortcut file does not follow the JYVUX rules, line %1: %2</source><translation>Le fichier de raccourcis ne suit pas les règles JYVUX, ligne %1 : %2</translation></message>
     <message><source>&amp;Save</source><translation>&amp;Enregistrer</translation></message>
     <message><source>File changed on the disk</source><translation>Fichier modifié sur le disque</translation></message>
     <message><source>The shortcut file changed on the disk since it was read. Overwrite it?</source><translation>Le fichier de raccourcis a changé sur le disque depuis sa lecture. L’écraser ?</translation></message>
@@ -52,5 +53,8 @@
     <message><source>The name cannot hold =: it separates the name from the action.</source><translation>Le nom ne peut pas contenir = : il sépare le nom de l’action.</translation></message>
     <message><source>The action is empty.</source><translation>L’action est vide.</translation></message>
     <message><source>The name and the action are written on one line: no line break.</source><translation>Le nom et l’action s’écrivent sur une seule ligne : pas de saut de ligne.</translation></message>
+    <message><source>The name is one word: no space.</source><translation>Le nom est un seul mot : pas d’espace.</translation></message>
+    <message><source>The name and the action cannot hold a tab.</source><translation>Le nom et l’action ne peuvent pas contenir de tabulation.</translation></message>
+    <message><source>A line that is not a comment is written name = action: the = is missing.</source><translation>Une ligne qui n’est pas un commentaire s’écrit nom = action : le = manque.</translation></message>
 </context>
 </TS>

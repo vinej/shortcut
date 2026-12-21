@@ -78,3 +78,6 @@ program_test(edit_shortcut_test tests/ui/EditShortcutTest.cpp)
 # REQ-09 {
 program_test(remove_shortcut_test tests/ui/RemoveShortcutTest.cpp)
 # } REQ-09
+# REQ-05 {
+program_test(invalid_file_test tests/ui/InvalidFileTest.cpp)
+# } REQ-05

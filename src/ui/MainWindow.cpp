@@ -179,6 +179,13 @@ bool MainWindow::openFile(const QString& path) {
         app::showError(this, tr("The shortcut file cannot be opened."), error);
         return false; // what was open stays
     }
+    // REQ-05 { a file breaking the JYVUX rules is refused, its first wrong line and why; what was open stays }
+    if (const auto wrong = read.firstError(); wrong.problem != app::ShortcutFile::Problem::None) {
+        app::showError(this, tr("The shortcut file does not follow the JYVUX rules, line %1: %2").arg(wrong.line)
+                       .arg(ShortcutDialog::reason(wrong.problem)), QString("%1:%2: %3").arg(path).arg(wrong.line)
+                       .arg(read.lines().at(wrong.line - 1).raw));
+        return false;
+    }
     onDisk_ = std::move(onDisk);
     shortcuts_ = std::move(read);
     showLines();

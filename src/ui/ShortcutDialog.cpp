@@ -62,6 +62,11 @@ QString ShortcutDialog::reason(app::ShortcutFile::Problem problem) {
     case P::NameHasEqualSign: return tr("The name cannot hold =: it separates the name from the action.");
     case P::EmptyAction: return tr("The action is empty.");
     case P::LineBreak: return tr("The name and the action are written on one line: no line break.");
+    // REQ-05 {
+    case P::NameHasSpace: return tr("The name is one word: no space.");
+    case P::HasTab: return tr("The name and the action cannot hold a tab.");
+    case P::NoEqualSign: return tr("A line that is not a comment is written name = action: the = is missing.");
+    // } REQ-05
     }
     return QString();
 }
