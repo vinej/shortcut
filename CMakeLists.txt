@@ -20,6 +20,9 @@ add_library(program STATIC
     src/app/Backups.cpp src/app/Backups.h
     src/app/SafeFile.cpp src/app/SafeFile.h
     src/app/Language.cpp src/app/Language.h
+    # REQ-02 {
+    src/app/ShortcutFile.cpp src/app/ShortcutFile.h
+    # } REQ-02
     src/ui/MainWindow.cpp src/ui/MainWindow.h
 )
 target_include_directories(program PUBLIC src)
@@ -56,3 +59,6 @@ program_test(language_test tests/app/LanguageTest.cpp)
 program_test(main_window_test tests/ui/MainWindowTest.cpp)
 program_test(file_size_test tests/FileSizeTest.cpp)
 # } QTC-12
+# REQ-02 {
+program_test(shortcut_file_test tests/app/ShortcutFileTest.cpp)
+# } REQ-02

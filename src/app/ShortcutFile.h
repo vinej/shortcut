@@ -1,0 +1,45 @@
+// REQ-02 { a JYVUX shortcut file: UTF-8 text, one line each, a shortcut "name = action", a comment starting with #
+// at the beginning of the line, or an empty line. Saving keeps the comments, the empty lines and the order of the
+// lines as they are. } REQ-02
+#pragma once
+
+#include "app/SafeFile.h"
+
+#include <QList>
+#include <QString>
+
+namespace app {
+
+class ShortcutFile {
+public:
+    // REQ-02 {
+    /// Other: a line that is none of the three, kept as written so that saving never loses it.
+    enum class Kind { Shortcut, Comment, Empty, Other };
+    struct Line {
+        Kind kind = Kind::Empty;
+        QString name;   // a shortcut's name, trimmed
+        QString action; // a shortcut's action, trimmed
+        QString raw;    // the line as read (without its end of line); written back as is
+    };
+
+    /// Reads the lines of `text`; a line whose first character is # is a comment, even when it looks like a shortcut.
+    static ShortcutFile parse(const QString& text);
+    /// The text to save: every line as read, in its order, edited shortcuts written "name = action".
+    QString text() const;
+
+    const QList<Line>& lines() const { return lines_; }
+    /// Changes the shortcut at `index` (a Shortcut line); it is then written "name = action".
+    void setShortcut(qsizetype index, const QString& name, const QString& action);
+
+    /// Reads the file through `file` (UTF-8, QTC-07); a missing file reads empty.
+    bool read(SafeFile& file, QString* error);
+    /// Writes the file through `file`: all at once, refused when it changed on the disk unless `force` (QTC-07).
+    SafeFile::Written write(SafeFile& file, QString* error, bool force = false) const;
+    // } REQ-02
+
+private:
+    QList<Line> lines_;
+    bool endsWithNewline_ = false;
+};
+
+} // namespace app

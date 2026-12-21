@@ -1,0 +1,78 @@
+// REQ-02: a shortcut file is read line by line (shortcut, comment, empty line) and saved with its comments, its
+// empty lines and the order of its lines kept.
+#include "app/ShortcutFile.h"
+
+#include <QFile>
+#include <QTemporaryDir>
+#include <QTest>
+
+using app::ShortcutFile;
+
+class ShortcutFileTest : public QObject {
+    Q_OBJECT
+private slots:
+    // REQ-02 {
+    void readsShortcutsCommentsAndEmptyLines() {
+        const auto file = ShortcutFile::parse("# my keys\n\nterm = alacritty\n  browser   =  firefox --new  \n");
+        const auto& lines = file.lines();
+        QCOMPARE(lines.size(), 4);
+        QCOMPARE(lines[0].kind, ShortcutFile::Kind::Comment);
+        QCOMPARE(lines[1].kind, ShortcutFile::Kind::Empty);
+        QCOMPARE(lines[2].kind, ShortcutFile::Kind::Shortcut);
+        QCOMPARE(lines[2].name, QString("term"));
+        QCOMPARE(lines[2].action, QString("alacritty"));
+        QCOMPARE(lines[3].name, QString("browser"));
+        QCOMPARE(lines[3].action, QString("firefox --new"));
+    }
+
+    void aLineStartingWithHashIsACommentEvenWhenItLooksLikeAShortcut() {
+        const auto file = ShortcutFile::parse("#term = alacritty\n# a = b\n");
+        QCOMPARE(file.lines()[0].kind, ShortcutFile::Kind::Comment);
+        QCOMPARE(file.lines()[1].kind, ShortcutFile::Kind::Comment);
+        QVERIFY(file.lines()[0].name.isEmpty());
+    }
+
+    void anActionMayHoldAnEqualSign() {
+        const auto file = ShortcutFile::parse("run = env A=1 prog");
+        QCOMPARE(file.lines()[0].name, QString("run"));
+        QCOMPARE(file.lines()[0].action, QString("env A=1 prog"));
+    }
+
+    void savingKeepsCommentsEmptyLinesAndOrder() {
+        const QString text = "# head\n\nb = two\n# a = one\n\n   \na = one\nnot a shortcut\n";
+        QCOMPARE(ShortcutFile::parse(text).text(), text);
+        QCOMPARE(ShortcutFile::parse("x = y").text(), QString("x = y")); // no end of line kept as is
+        QCOMPARE(ShortcutFile::parse("").text(), QString());
+    }
+
+    void anEditedShortcutIsWrittenNameEqualsAction() {
+        auto file = ShortcutFile::parse("# c\n  a=1\n\nb = 2\n");
+        file.setShortcut(1, " a ", " 10 ");
+        QCOMPARE(file.text(), QString("# c\na = 10\n\nb = 2\n"));
+    }
+
+    void readsAndWritesUtf8ThroughSafeFile() {
+        QTemporaryDir dir;
+        const QString path = dir.path() + "/shortcuts.conf";
+        {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QString("# clés\nété = ouvrir « été »\n").toUtf8());
+        }
+        app::SafeFile safe(path);
+        ShortcutFile file;
+        QString error;
+        QVERIFY(file.read(safe, &error));
+        QCOMPARE(file.lines()[1].name, QString("été"));
+        QCOMPARE(file.lines()[1].action, QString("ouvrir « été »"));
+        file.setShortcut(1, "été", "fermer");
+        QCOMPARE(file.write(safe, &error), app::SafeFile::Written::Done);
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(f.readAll()), QString("# clés\nété = fermer\n"));
+    }
+    // } REQ-02
+};
+
+QTEST_GUILESS_MAIN(ShortcutFileTest)
+#include "ShortcutFileTest.moc"
