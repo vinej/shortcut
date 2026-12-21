@@ -1,5 +1,5 @@
 // The Edit menu's actions of the window: a comment line (REQ-07) or a shortcut (REQ-06) added to the file open, at the
-// selected row, the selected shortcut edited (REQ-08) or removed (REQ-09). Apart from MainWindow.cpp to keep the files
+// selected row, the selected shortcut edited (REQ-08) or removed (REQ-09), as a selected comment (REQ-12). Apart from MainWindow.cpp to keep the files
 // small (QTC-03).
 #include "ui/MainWindow.h"
 
@@ -42,6 +42,12 @@ void MainWindow::buildEdit() {
                                      QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
     };
     // } REQ-09
+    // REQ-12 { the same action removes the selected comment, once the user confirms }
+    askRemoveComment_ = [this](const QString& comment) {
+        return QMessageBox::question(this, tr("Remove the comment"), tr("Remove the comment '%1'?").arg(comment),
+                                     QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
+    };
+    // } REQ-12
 }
 // } QTC-10
 
@@ -130,23 +136,36 @@ bool MainWindow::editShortcut(int row, const QString& name, const QString& actio
 // } REQ-08
 
 // REQ-09 {
-// the selected shortcut removed once the user confirms; a comment or another line is not a shortcut to remove
+// the selected shortcut removed once the user confirms; REQ-12: a comment too, by the same action; an empty or another
+// line is not removed
 void MainWindow::removeSelected() {
     const int row = selectedRow();
     if (row < 0) return;
     const app::ShortcutFile::Line& line = shortcuts_.lines().at(row);
-    if (line.kind != app::ShortcutFile::Kind::Shortcut) return;
-    if (askRemoveShortcut_({line.name, line.action})) removeShortcut(row);
+    if (line.kind == app::ShortcutFile::Kind::Shortcut) {
+        if (askRemoveShortcut_({line.name, line.action})) removeShortcut(row);
+    } else if (line.kind == app::ShortcutFile::Kind::Comment) { // REQ-12
+        if (askRemoveComment_(line.raw)) removeLine(row);
+    }
 }
 
-// the row now at its place selected (the last one when it was the last); then something is not saved (QTC-11)
 bool MainWindow::removeShortcut(int row) {
-    if (!onDisk_ || !shortcuts_.removeShortcut(row)) return false;
+    if (row < 0 || row >= shortcuts_.lines().size()) return false;
+    if (shortcuts_.lines().at(row).kind != app::ShortcutFile::Kind::Shortcut) return false;
+    return removeLine(row);
+}
+// } REQ-09
+
+// REQ-12 {
+// a shortcut or a comment removed, the row now at its place selected (the last one when it was the last); then
+// something is not saved (QTC-11)
+bool MainWindow::removeLine(int row) {
+    if (!onDisk_ || !shortcuts_.removeLine(row)) return false;
     showLines();
     if (lines_->rowCount() > 0) lines_->selectRow(qMin(row, lines_->rowCount() - 1));
     setModified(true);
     return true;
 }
-// } REQ-09
+// } REQ-12
 
 } // namespace ui

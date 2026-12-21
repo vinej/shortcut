@@ -93,11 +93,12 @@ private slots:
             ++asked;
             return false;
         });
+        w.setAskRemoveComment([](const QString&) { return false; }); // REQ-12: a comment is asked apart
         auto* remove = w.findChild<QAction*>("remove_shortcut");
         auto* table = w.findChild<QTableWidget*>("lines");
         remove->trigger(); // nothing selected
         table->selectRow(0);
-        remove->trigger(); // a comment
+        remove->trigger(); // a comment: not asked as a shortcut
         QCOMPARE(asked, 0);
         QVERIFY(!w.removeShortcut(0));
         table->selectRow(1);

@@ -1,7 +1,7 @@
 // The program's window: its menus (QTC-10), its About box (QTC-06), the display language changed live (QTC-09), a
 // change not saved never lost without asking (QTC-11), a JYVUX shortcut file opened and shown (REQ-04), a new one
 // made with its description (REQ-03), a comment line (REQ-07) or a shortcut (REQ-06) added to it, a shortcut edited
-// (REQ-08) or removed (REQ-09), the file open saved (REQ-10), then closed (REQ-11).
+// (REQ-08) or removed (REQ-09), as a comment (REQ-12), the file open saved (REQ-10), then closed (REQ-11).
 #pragma once
 
 #include "app/Manifest.h"
@@ -107,6 +107,14 @@ public:
     bool removeShortcut(int row);
     // } REQ-09
 
+    // REQ-12 {
+    /// Asks whether to remove the comment given, as written (a dialog; the tests give their own); false: nothing removed.
+    void setAskRemoveComment(std::function<bool(const QString&)> ask) { askRemoveComment_ = std::move(ask); }
+    /// Removes the line at `row` (a shortcut or a comment) from the file open, as removeShortcut does (REQ-09). False
+    /// when neither or no file is open.
+    bool removeLine(int row);
+    // } REQ-12
+
 protected:
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
@@ -139,6 +147,7 @@ private:
     std::function<std::optional<Shortcut>()> askShortcut_;    // REQ-06
     std::function<std::optional<Shortcut>(const Shortcut&)> askEditShortcut_; // REQ-08
     std::function<bool(const Shortcut&)> askRemoveShortcut_;  // REQ-09
+    std::function<bool(const QString&)> askRemoveComment_;    // REQ-12
     QString backups_;                                         // REQ-10
     int keepBackups_ = 0;                                     // REQ-10
     std::unique_ptr<app::SafeFile> onDisk_; // REQ-04: the file open, read through SafeFile (QTC-07)

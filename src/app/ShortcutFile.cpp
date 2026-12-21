@@ -121,11 +121,21 @@ void ShortcutFile::insertShortcut(qsizetype index, const QString& name, const QS
 // only a shortcut line is removed; a file left without lines writes nothing, not a lone newline
 bool ShortcutFile::removeShortcut(qsizetype index) {
     if (index < 0 || index >= lines_.size() || lines_.at(index).kind != Kind::Shortcut) return false;
+    return removeLine(index);
+}
+// } REQ-09
+
+// REQ-12 {
+// a shortcut or a comment line removed, the same rules for both (REQ-09)
+bool ShortcutFile::removeLine(qsizetype index) {
+    if (index < 0 || index >= lines_.size()) return false;
+    const Kind kind = lines_.at(index).kind;
+    if (kind != Kind::Shortcut && kind != Kind::Comment) return false;
     lines_.removeAt(index);
     if (lines_.isEmpty()) endsWithNewline_ = false;
     return true;
 }
-// } REQ-09
+// } REQ-12
 
 // REQ-05 {
 // the rules of a line are those of a shortcut added (check, REQ-06); a line without = is no shortcut at all

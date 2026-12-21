@@ -70,6 +70,12 @@ public:
     bool removeShortcut(qsizetype index);
     // } REQ-09
 
+    // REQ-12 {
+    /// Removes the line at `index` when it is a shortcut or a comment (an empty or other line is kept), with the rules
+    /// of removeShortcut (REQ-09). False when `index` is neither.
+    bool removeLine(qsizetype index);
+    // } REQ-12
+
     // REQ-05 {
     /// The first line breaking the JYVUX rules: its number (from 1) and its problem; line 0 and None when the file
     /// follows them. A comment (# first) and an empty line are always valid; any other line is a shortcut (check).

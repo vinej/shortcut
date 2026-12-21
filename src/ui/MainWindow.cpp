@@ -123,7 +123,7 @@ void MainWindow::translate() {
     addComment_->setText(tr("Add a &comment...")); // REQ-07
     addShortcut_->setText(tr("Add a &shortcut...")); // REQ-06
     editShortcut_->setText(tr("&Edit the shortcut...")); // REQ-08
-    removeShortcut_->setText(tr("&Remove the shortcut...")); // REQ-09
+    removeShortcut_->setText(tr("&Remove the shortcut or comment...")); // REQ-09, REQ-12
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
         a->setText(a->data() == "fr" ? QString("Français") : QString("English")); // each language by its own name

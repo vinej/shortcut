@@ -156,6 +156,22 @@ private slots:
     }
     // } REQ-09
 
+    // REQ-12 {
+    void aCommentOrAShortcutIsRemovedTheOtherLinesKept() {
+        app::ShortcutFile file = app::ShortcutFile::parse("# keys\nterm = xterm\n\nmail=thunderbird\n");
+        QVERIFY(!file.removeLine(2)); // an empty line
+        QVERIFY(!file.removeLine(4));
+        QVERIFY(!file.removeLine(-1));
+        QVERIFY(file.removeLine(0)); // a comment
+        QCOMPARE(file.text(), QString("term = xterm\n\nmail=thunderbird\n"));
+        QVERIFY(file.removeLine(0)); // a shortcut
+        QCOMPARE(file.text(), QString("\nmail=thunderbird\n"));
+        app::ShortcutFile alone = app::ShortcutFile::parse("# only\n");
+        QVERIFY(alone.removeLine(0));
+        QCOMPARE(alone.text(), QString());
+    }
+    // } REQ-12
+
     // REQ-05 {
     void aFileFollowingTheRulesHasNoError() {
         const auto file = ShortcutFile::parse("# my keys\n\n   \nterm = alacritty\nmail=thunderbird\n  calc =  echo 1+1=2  \n"
