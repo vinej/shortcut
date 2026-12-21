@@ -31,7 +31,7 @@ public:
     /// Changes the shortcut at `index` (a Shortcut line); it is then written "name = action".
     void setShortcut(qsizetype index, const QString& name, const QString& action);
 
-    /// Reads the file through `file` (UTF-8, QTC-07); a missing file reads empty.
+    /// Reads the file through `file`, decoded as utf8 (QTC-07); a missing file reads empty.
     bool read(SafeFile& file, QString* error);
     /// Writes the file through `file`: all at once, refused when it changed on the disk unless `force` (QTC-07).
     SafeFile::Written write(SafeFile& file, QString* error, bool force = false) const;
