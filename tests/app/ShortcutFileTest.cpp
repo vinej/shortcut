@@ -1,6 +1,7 @@
 // REQ-02: a shortcut file is read line by line (shortcut, comment, empty line) and saved with its comments, its
 // empty lines and the order of its lines kept. REQ-03: a new file starts with its description as comment lines.
-// REQ-07: a comment line added where asked, its # written by the program.
+// REQ-07: a comment line added where asked, its # written by the program. REQ-06: a shortcut added once it follows
+// the JYVUX rules.
 #include "app/ShortcutFile.h"
 
 #include <QFile>
@@ -104,6 +105,34 @@ private slots:
         QCOMPARE(file.text(), QString("# my keys\n"));
     }
     // } REQ-07
+
+    // REQ-06 {
+    void checkRefusesWhatBreaksTheRules() {
+        using P = ShortcutFile::Problem;
+        QCOMPARE(ShortcutFile::check("term", "alacritty"), P::None);
+        QCOMPARE(ShortcutFile::check("calc", "echo 1+1=2"), P::None); // an action may hold =
+        QCOMPARE(ShortcutFile::check("  ", "alacritty"), P::EmptyName);
+        QCOMPARE(ShortcutFile::check(" #term", "alacritty"), P::NameStartsWithHash);
+        QCOMPARE(ShortcutFile::check("a=b", "alacritty"), P::NameHasEqualSign);
+        QCOMPARE(ShortcutFile::check("term", "  "), P::EmptyAction);
+        QCOMPARE(ShortcutFile::check("term", "one\ntwo"), P::LineBreak);
+        QCOMPARE(ShortcutFile::check("te\rrm", "alacritty"), P::LineBreak);
+    }
+
+    void aShortcutIsInsertedAndReadsBackTheSame() {
+        auto file = ShortcutFile::parse("# keys\nterm = alacritty");
+        file.insertShortcut(1, " mail ", " thunderbird ");
+        file.insertShortcut(9, "calc", "echo 1+1=2");
+        QCOMPARE(file.text(), QString("# keys\nmail = thunderbird\nterm = alacritty\ncalc = echo 1+1=2"));
+        const auto back = ShortcutFile::parse(file.text());
+        QCOMPARE(back.lines()[1].kind, ShortcutFile::Kind::Shortcut);
+        QCOMPARE(back.lines()[1].name, QString("mail"));
+        QCOMPARE(back.lines()[3].action, QString("echo 1+1=2"));
+        ShortcutFile empty;
+        empty.insertShortcut(0, "term", "alacritty");
+        QCOMPARE(empty.text(), QString("term = alacritty\n"));
+    }
+    // } REQ-06
 };
 
 QTEST_GUILESS_MAIN(ShortcutFileTest)

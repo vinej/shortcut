@@ -49,6 +49,17 @@ public:
     void insertComment(qsizetype index, const QString& text);
     // } REQ-07
 
+    // REQ-06 {
+    /// What breaks the JYVUX rules in a shortcut: written "name = action", its line must read back as the same
+    /// shortcut (REQ-02).
+    enum class Problem { None, EmptyName, NameStartsWithHash, NameHasEqualSign, EmptyAction, LineBreak };
+    /// The problem of the shortcut `name` = `action`, both trimmed; None when it follows the rules.
+    static Problem check(const QString& name, const QString& action);
+    /// Inserts at `index` (0 to the number of lines: at the end) the shortcut `name` = `action`, trimmed and written
+    /// "name = action"; the caller checks it first (check).
+    void insertShortcut(qsizetype index, const QString& name, const QString& action);
+    // } REQ-06
+
 private:
     QList<Line> lines_;
     bool endsWithNewline_ = false;

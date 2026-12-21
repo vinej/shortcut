@@ -94,4 +94,25 @@ void ShortcutFile::insertComment(qsizetype index, const QString& text) {
 }
 // } REQ-07
 
+// REQ-06 {
+// the rules of a shortcut are those of the parser (lineOf): its line "name = action" reads back as the same shortcut
+ShortcutFile::Problem ShortcutFile::check(const QString& name, const QString& action) {
+    const QString n = name.trimmed();
+    const QString a = action.trimmed();
+    if (n.contains('\n') || n.contains('\r') || a.contains('\n') || a.contains('\r')) return Problem::LineBreak;
+    if (n.isEmpty()) return Problem::EmptyName;
+    if (n.startsWith('#')) return Problem::NameStartsWithHash; // the line would be a comment
+    if (n.contains('=')) return Problem::NameHasEqualSign;     // the line is split at its first =
+    if (a.isEmpty()) return Problem::EmptyAction;
+    return Problem::None;
+}
+
+void ShortcutFile::insertShortcut(qsizetype index, const QString& name, const QString& action) {
+    if (lines_.isEmpty()) endsWithNewline_ = true;
+    const qsizetype at = qBound(qsizetype(0), index, lines_.size());
+    lines_.insert(at, Line());
+    setShortcut(at, name, action);
+}
+// } REQ-06
+
 } // namespace app

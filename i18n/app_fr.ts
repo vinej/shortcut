@@ -29,9 +29,22 @@
     <message><source>Add a &amp;comment...</source><translation>Ajouter un &amp;commentaire...</translation></message>
     <message><source>Add a comment</source><translation>Ajouter un commentaire</translation></message>
     <message><source>Comment (the # is written for you):</source><translation>Commentaire (le # est écrit pour vous) :</translation></message>
+    <message><source>Add a &amp;shortcut...</source><translation>Ajouter un &amp;raccourci...</translation></message>
+    <message><source>Add a shortcut</source><translation>Ajouter un raccourci</translation></message>
+    <message><source>The shortcut cannot be added.</source><translation>Le raccourci ne peut pas être ajouté.</translation></message>
     <message><source>&amp;Language</source><translation>&amp;Langue</translation></message>
     <message><source>&amp;Help</source><translation>&amp;Aide</translation></message>
     <message><source>&amp;About %1</source><translation>À &amp;propos de %1</translation></message>
     <message><source>About %1</source><translation>À propos de %1</translation></message>
+</context>
+<context>
+    <name>ui::ShortcutDialog</name>
+    <message><source>Name:</source><translation>Nom :</translation></message>
+    <message><source>Action:</source><translation>Action :</translation></message>
+    <message><source>The name is empty.</source><translation>Le nom est vide.</translation></message>
+    <message><source>The name cannot start with #: the line would be a comment.</source><translation>Le nom ne peut pas commencer par # : la ligne serait un commentaire.</translation></message>
+    <message><source>The name cannot hold =: it separates the name from the action.</source><translation>Le nom ne peut pas contenir = : il sépare le nom de l’action.</translation></message>
+    <message><source>The action is empty.</source><translation>L’action est vide.</translation></message>
+    <message><source>The name and the action are written on one line: no line break.</source><translation>Le nom et l’action s’écrivent sur une seule ligne : pas de saut de ligne.</translation></message>
 </context>
 </TS>

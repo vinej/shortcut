@@ -24,6 +24,10 @@ add_library(program STATIC
     src/app/ShortcutFile.cpp src/app/ShortcutFile.h
     # } REQ-02
     src/ui/MainWindow.cpp src/ui/MainWindow.h
+    # REQ-06 {
+    src/ui/MainWindowEdit.cpp
+    src/ui/ShortcutDialog.cpp src/ui/ShortcutDialog.h
+    # } REQ-06
 )
 target_include_directories(program PUBLIC src)
 target_link_libraries(program PUBLIC Qt6::Widgets)
@@ -65,3 +69,6 @@ program_test(shortcut_file_test tests/app/ShortcutFileTest.cpp)
 # REQ-07 {
 program_test(comment_test tests/ui/CommentTest.cpp)
 # } REQ-07
+# REQ-06 {
+program_test(add_shortcut_test tests/ui/AddShortcutTest.cpp)
+# } REQ-06

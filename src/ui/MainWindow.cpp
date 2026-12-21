@@ -2,6 +2,7 @@
 
 #include "app/Errors.h"
 #include "app/Language.h"
+#include "ui/ShortcutDialog.h"
 
 #include <QActionGroup>
 #include <QCloseEvent>
@@ -45,6 +46,7 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
         return ok ? std::optional<QString>(text) : std::nullopt;
     };
     // } REQ-07
+    askShortcut_ = [this] { return ShortcutDialog::ask(this, tr("Add a shortcut")); }; // REQ-06
     build();
     translate();
     resize(800, 500);
@@ -82,6 +84,10 @@ void MainWindow::build() {
     addComment_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_M), this, &MainWindow::comment);
     addComment_->setObjectName("add_comment");
     addComment_->setEnabled(false);
+    // REQ-06 { only a file open gets a shortcut }
+    addShortcut_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_K), this, &MainWindow::shortcut);
+    addShortcut_->setObjectName("add_shortcut");
+    addShortcut_->setEnabled(false);
 
     languages_ = menuBar()->addMenu(QString());
     languageGroup_ = new QActionGroup(this);
@@ -120,6 +126,7 @@ void MainWindow::translate() {
     quit_->setText(tr("&Quit"));
     edit_->setTitle(tr("&Edit"));                  // REQ-07
     addComment_->setText(tr("Add a &comment...")); // REQ-07
+    addShortcut_->setText(tr("Add a &shortcut...")); // REQ-06
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
         a->setText(a->data() == "fr" ? QString("Français") : QString("English")); // each language by its own name
@@ -272,29 +279,14 @@ bool MainWindow::closeFile() {
 }
 // } REQ-11
 
-// the actions that need a file open: saved (REQ-10), closed (REQ-11), a comment added (REQ-07)
+// the actions that need a file open: saved (REQ-10), closed (REQ-11), a comment (REQ-07) or a shortcut (REQ-06) added
 void MainWindow::setFileOpen(bool open) {
     save_->setEnabled(open);
     close_->setEnabled(open);
     addComment_->setEnabled(open);
+    addShortcut_->setEnabled(open);
 }
 
-// REQ-07 {
-// a comment line added at the selected row, the # written by the program; then something is not saved (QTC-11)
-void MainWindow::comment() {
-    if (const std::optional<QString> text = askComment_()) addComment(*text);
-}
-
-bool MainWindow::addComment(const QString& text) {
-    if (!onDisk_) return false;
-    const QModelIndexList selected = lines_->selectionModel()->selectedRows();
-    const int row = selected.isEmpty() ? lines_->rowCount() : selected.first().row();
-    shortcuts_.insertComment(row, text);
-    showLines();
-    lines_->selectRow(row);
-    setModified(true);
-    return true;
-}
-// } REQ-07
+// the Edit menu's actions are in MainWindowEdit.cpp (QTC-03)
 
 } // namespace ui
