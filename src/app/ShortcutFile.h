@@ -1,4 +1,4 @@
-// REQ-02 { a JYVUX shortcut file: UTF-8 text, one line each, a shortcut "name = action", a comment starting with #
+// REQ-02 { a JYVUX shortcut file: utf8 text, one line each, a shortcut "name = action", a comment starting with #
 // at the beginning of the line, or an empty line. Saving keeps the comments, the empty lines and the order of the
 // lines as they are. } REQ-02
 #pragma once
