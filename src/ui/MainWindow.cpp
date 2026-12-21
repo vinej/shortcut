@@ -1,12 +1,16 @@
 #include "ui/MainWindow.h"
 
+#include "app/Errors.h"
 #include "app/Language.h"
 
 #include <QActionGroup>
 #include <QCloseEvent>
-#include <QLabel>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QHeaderView>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QTableWidget>
 
 namespace ui {
 
@@ -16,6 +20,7 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
         return QMessageBox::question(this, tr("Changes not saved"), tr("Lose the changes not saved?"),
                                      QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Discard;
     };
+    askOpenPath_ = [this] { return QFileDialog::getOpenFileName(this, tr("Open a shortcut file")); }; // REQ-04
     build();
     translate();
     resize(800, 500);
@@ -24,11 +29,17 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
 // QTC-10 {
 // every action is in a menu and has a keyboard shortcut, shown in the menu
 void MainWindow::build() {
-    hello_ = new QLabel(this);
-    hello_->setAlignment(Qt::AlignCenter);
-    setCentralWidget(hello_);
+    // REQ-04 { the lines of the file open, one row each, in the order of the file }
+    lines_ = new QTableWidget(0, 2, this);
+    lines_->setObjectName("lines");
+    lines_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    lines_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    lines_->horizontalHeader()->setStretchLastSection(true);
+    setCentralWidget(lines_);
 
     file_ = menuBar()->addMenu(QString());
+    open_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_O), this, &MainWindow::open); // REQ-04
+    open_->setObjectName("open");
     quit_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Q), this, &QWidget::close);
     quit_->setObjectName("quit");
 
@@ -60,8 +71,9 @@ void MainWindow::changeEvent(QEvent* event) {
 
 void MainWindow::translate() {
     setWindowTitle(QString("%1%2").arg(manifest_.name, modified_ ? " *" : ""));
-    hello_->setText(tr("%1 is ready.").arg(manifest_.name));
+    lines_->setHorizontalHeaderLabels({tr("Name"), tr("Action")});
     file_->setTitle(tr("&File"));
+    open_->setText(tr("&Open..."));
     quit_->setText(tr("&Quit"));
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
@@ -97,5 +109,58 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     else event->ignore();
 }
 // } QTC-11
+
+// REQ-04 {
+// open an existing shortcut file: what is not saved is not lost without asking, then its lines are shown
+void MainWindow::open() {
+    if (!mayDiscard()) return;
+    const QString path = askOpenPath_();
+    if (!path.isEmpty()) openFile(path);
+}
+
+bool MainWindow::openFile(const QString& path) {
+    if (!QFileInfo(path).isFile()) {
+        app::showError(this, tr("The shortcut file cannot be opened."), QString("%1: no such file").arg(path));
+        return false;
+    }
+    auto onDisk = std::make_unique<app::SafeFile>(path);
+    app::ShortcutFile read;
+    QString error;
+    if (!read.read(*onDisk, &error)) {
+        app::showError(this, tr("The shortcut file cannot be opened."), error);
+        return false; // what was open stays
+    }
+    onDisk_ = std::move(onDisk);
+    shortcuts_ = std::move(read);
+    showLines();
+    setModified(false);
+    return true;
+}
+
+// a shortcut: its name and its action; a comment, or a line that is neither, as written across both columns
+void MainWindow::showLines() {
+    const auto& lines = shortcuts_.lines();
+    lines_->clearSpans();
+    lines_->setRowCount(0);
+    lines_->setRowCount(int(lines.size()));
+    for (int row = 0; row < lines.size(); ++row) {
+        const app::ShortcutFile::Line& line = lines[row];
+        if (line.kind == app::ShortcutFile::Kind::Shortcut) {
+            lines_->setItem(row, 0, new QTableWidgetItem(line.name));
+            lines_->setItem(row, 1, new QTableWidgetItem(line.action));
+            continue;
+        }
+        auto* item = new QTableWidgetItem(line.raw);
+        if (line.kind == app::ShortcutFile::Kind::Comment) {
+            QFont font = item->font();
+            font.setItalic(true);
+            item->setFont(font);
+            item->setForeground(palette().placeholderText());
+        }
+        lines_->setItem(row, 0, item);
+        lines_->setSpan(row, 0, 1, 2);
+    }
+}
+// } REQ-04
 
 } // namespace ui

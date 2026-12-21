@@ -1,13 +1,15 @@
 // The window: every action in a menu with its shortcut (QTC-10); the About box gives the versions (QTC-06); the
 // language changed live (QTC-09); a change not saved never lost without asking (QTC-11); an error shown never
-// closes the window (QTC-05).
+// closes the window (QTC-05); a shortcut file opened shows its lines in their order (REQ-04).
 #include "app/Errors.h"
 #include "app/Language.h"
 #include "ui/MainWindow.h"
 
 #include <QAction>
+#include <QFile>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -90,6 +92,66 @@ private slots:
         QVERIFY(box && box->isVisible());
         QCOMPARE(box->detailedText(), QString("/x/list.txt: denied"));
         QVERIFY(w.isVisible());
+    }
+
+    // REQ-04 {
+    void openingAFileShowsItsShortcutsAndCommentsInItsOrder() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        const QString path = writeFile(dir, "# my keys\nterm = alacritty\n\n# web = firefox\nmail=thunderbird\n");
+        ui::MainWindow w(sample(), &language);
+        w.setAskOpenPath([&] { return path; });
+        w.findChild<QAction*>("open")->trigger();
+        auto* table = w.findChild<QTableWidget*>("lines");
+        QVERIFY(table);
+        QCOMPARE(table->rowCount(), 5);
+        QCOMPARE(table->item(0, 0)->text(), QString("# my keys"));
+        QCOMPARE(table->columnSpan(0, 0), 2);
+        QCOMPARE(table->item(1, 0)->text(), QString("term"));
+        QCOMPARE(table->item(1, 1)->text(), QString("alacritty"));
+        QCOMPARE(table->item(3, 0)->text(), QString("# web = firefox")); // a comment, even when it looks like a shortcut
+        QCOMPARE(table->columnSpan(3, 0), 2);
+        QCOMPARE(table->item(4, 0)->text(), QString("mail"));
+        QCOMPARE(table->item(4, 1)->text(), QString("thunderbird"));
+        QVERIFY(!w.isModified());
+    }
+
+    void aFileThatCannotBeOpenedKeepsWhatWasOpen() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        QVERIFY(w.openFile(writeFile(dir, "term = alacritty\n")));
+        qInstallMessageHandler([](QtMsgType, const QMessageLogContext&, const QString&) {});
+        QVERIFY(!w.openFile(dir.path() + "/missing.txt"));
+        qInstallMessageHandler(nullptr);
+        QVERIFY(w.findChild<QMessageBox*>("error"));
+        auto* table = w.findChild<QTableWidget*>("lines");
+        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->item(0, 0)->text(), QString("term"));
+    }
+
+    void openingAsksBeforeLosingChanges() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        const QString path = writeFile(dir, "term = alacritty\n");
+        int asked = 0, chosen = 0;
+        w.setAskDiscard([&] { ++asked; return false; });
+        w.setAskOpenPath([&] { ++chosen; return path; });
+        w.setModified(true);
+        w.findChild<QAction*>("open")->trigger();
+        QCOMPARE(asked, 1);
+        QCOMPARE(chosen, 0); // refused: nothing opened
+        QCOMPARE(w.findChild<QTableWidget*>("lines")->rowCount(), 0);
+    }
+    // } REQ-04
+
+private:
+    static QString writeFile(const QTemporaryDir& dir, const QByteArray& text) {
+        const QString path = dir.path() + "/keys.conf";
+        QFile f(path);
+        if (f.open(QIODevice::WriteOnly)) f.write(text);
+        return path;
     }
 };
 

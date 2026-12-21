@@ -9,8 +9,12 @@
     <name>ui::MainWindow</name>
     <message><source>Changes not saved</source><translation>Changements non enregistrés</translation></message>
     <message><source>Lose the changes not saved?</source><translation>Perdre les changements non enregistrés ?</translation></message>
-    <message><source>%1 is ready.</source><translation>%1 est prêt.</translation></message>
+    <message><source>Open a shortcut file</source><translation>Ouvrir un fichier de raccourcis</translation></message>
+    <message><source>Name</source><translation>Nom</translation></message>
+    <message><source>Action</source><translation>Action</translation></message>
     <message><source>&amp;File</source><translation>&amp;Fichier</translation></message>
+    <message><source>&amp;Open...</source><translation>&amp;Ouvrir...</translation></message>
+    <message><source>The shortcut file cannot be opened.</source><translation>Le fichier de raccourcis ne peut pas être ouvert.</translation></message>
     <message><source>&amp;Quit</source><translation>&amp;Quitter</translation></message>
     <message><source>&amp;Language</source><translation>&amp;Langue</translation></message>
     <message><source>&amp;Help</source><translation>&amp;Aide</translation></message>

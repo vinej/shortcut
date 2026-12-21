@@ -1,13 +1,16 @@
 // The program's window: its menus (QTC-10), its About box (QTC-06), the display language changed live (QTC-09), a
-// change not saved never lost without asking (QTC-11).
+// change not saved never lost without asking (QTC-11), a JYVUX shortcut file opened and shown (REQ-04).
 #pragma once
 
 #include "app/Manifest.h"
+#include "app/SafeFile.h"
+#include "app/ShortcutFile.h"
 
 #include <QMainWindow>
 #include <functional>
+#include <memory>
 
-class QLabel;
+class QTableWidget;
 class QMenu;
 class QActionGroup;
 
@@ -30,6 +33,15 @@ public:
     /// QTC-11: true when nothing is lost, or the user accepts to lose it.
     bool mayDiscard();
 
+    // REQ-04 {
+    /// Asks the path of the file to open (a dialog; the tests give their own); empty: nothing is opened.
+    void setAskOpenPath(std::function<QString()> ask) { askOpenPath_ = std::move(ask); }
+    /// Reads the shortcut file at `path` and shows its lines in their order; on an error, shows it and keeps what
+    /// was open.
+    bool openFile(const QString& path);
+    const app::ShortcutFile& shortcuts() const { return shortcuts_; }
+    // } REQ-04
+
 protected:
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
@@ -38,13 +50,19 @@ private:
     void build();
     void translate();
     void about();
+    void open();
+    void showLines();
 
     app::Manifest manifest_;
     app::Language* language_;
     bool modified_ = false;
     std::function<bool()> askDiscard_;
-    QLabel* hello_ = nullptr;
+    std::function<QString()> askOpenPath_;
+    std::unique_ptr<app::SafeFile> onDisk_; // REQ-04: the file open, read through SafeFile (QTC-07)
+    app::ShortcutFile shortcuts_;
+    QTableWidget* lines_ = nullptr;
     QMenu* file_ = nullptr;
+    QAction* open_ = nullptr;
     QMenu* languages_ = nullptr;
     QMenu* help_ = nullptr;
     QAction* quit_ = nullptr;
