@@ -23,6 +23,7 @@
     <message><source>File changed on the disk</source><translation>Fichier modifié sur le disque</translation></message>
     <message><source>The shortcut file changed on the disk since it was read. Overwrite it?</source><translation>Le fichier de raccourcis a changé sur le disque depuis sa lecture. L’écraser ?</translation></message>
     <message><source>The shortcut file cannot be saved.</source><translation>Le fichier de raccourcis ne peut pas être enregistré.</translation></message>
+    <message><source>&amp;Close</source><translation>&amp;Fermer</translation></message>
     <message><source>&amp;Quit</source><translation>&amp;Quitter</translation></message>
     <message><source>&amp;Language</source><translation>&amp;Langue</translation></message>
     <message><source>&amp;Help</source><translation>&amp;Aide</translation></message>

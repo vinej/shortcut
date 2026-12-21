@@ -1,6 +1,6 @@
 // The program's window: its menus (QTC-10), its About box (QTC-06), the display language changed live (QTC-09), a
 // change not saved never lost without asking (QTC-11), a JYVUX shortcut file opened and shown (REQ-04), a new one
-// made with its description (REQ-03), the file open saved (REQ-10).
+// made with its description (REQ-03), the file open saved (REQ-10), then closed (REQ-11).
 #pragma once
 
 #include "app/Manifest.h"
@@ -64,6 +64,10 @@ public:
     bool save();
     // } REQ-10
 
+    /// REQ-11: closes the file open and empties the window, asking first when changes are not saved (QTC-11);
+    /// false when the user keeps them.
+    bool closeFile();
+
 protected:
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
@@ -93,6 +97,7 @@ private:
     QAction* new_ = nullptr; // REQ-03
     QAction* open_ = nullptr;
     QAction* save_ = nullptr; // REQ-10
+    QAction* close_ = nullptr; // REQ-11
     QMenu* languages_ = nullptr;
     QMenu* help_ = nullptr;
     QAction* quit_ = nullptr;

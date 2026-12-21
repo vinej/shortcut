@@ -61,6 +61,10 @@ void MainWindow::build() {
     save_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_S), this, &MainWindow::save);
     save_->setObjectName("save");
     save_->setEnabled(false);
+    // REQ-11 { only a file open is closed }
+    close_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_W), this, &MainWindow::closeFile);
+    close_->setObjectName("close");
+    close_->setEnabled(false);
     quit_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Q), this, &QWidget::close);
     quit_->setObjectName("quit");
 
@@ -97,6 +101,7 @@ void MainWindow::translate() {
     new_->setText(tr("&New...")); // REQ-03
     open_->setText(tr("&Open..."));
     save_->setText(tr("&Save")); // REQ-10
+    close_->setText(tr("&Close")); // REQ-11
     quit_->setText(tr("&Quit"));
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
@@ -157,6 +162,7 @@ bool MainWindow::openFile(const QString& path) {
     shortcuts_ = std::move(read);
     showLines();
     save_->setEnabled(true); // REQ-10
+    close_->setEnabled(true); // REQ-11
     setModified(false);
     return true;
 }
@@ -211,6 +217,7 @@ bool MainWindow::newFile(const QString& path, const QString& description) {
     shortcuts_ = made;
     showLines();
     save_->setEnabled(true); // REQ-10
+    close_->setEnabled(true); // REQ-11
     setModified(false);
     return true;
 }
@@ -236,5 +243,19 @@ bool MainWindow::save() {
     return true;
 }
 // } REQ-10
+
+// REQ-11 {
+// the file open closed and the window emptied; what is not saved is not lost without asking (QTC-11)
+bool MainWindow::closeFile() {
+    if (!mayDiscard()) return false; // the file and its changes stay
+    onDisk_.reset();
+    shortcuts_ = app::ShortcutFile();
+    showLines();
+    save_->setEnabled(false);
+    close_->setEnabled(false);
+    setModified(false);
+    return true;
+}
+// } REQ-11
 
 } // namespace ui

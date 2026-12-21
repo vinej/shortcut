@@ -2,7 +2,7 @@
 // language changed live (QTC-09); a change not saved never lost without asking (QTC-11); an error shown never
 // closes the window (QTC-05); a shortcut file opened shows its lines in their order (REQ-04); a new file starts with
 // its description as comment lines (REQ-03); the file open saved as read, with a copy, never over a change made on
-// the disk without asking (REQ-10).
+// the disk without asking (REQ-10); closing it empties the window, asking first when changes are not saved (REQ-11).
 #include "app/Errors.h"
 #include "app/Language.h"
 #include "ui/MainWindow.h"
@@ -238,6 +238,40 @@ private slots:
         QCOMPARE(asked, 2);
     }
     // } REQ-10
+
+    // REQ-11 {
+    void closingEmptiesTheWindow() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        QVERIFY(!w.findChild<QAction*>("close")->isEnabled()); // no file open: nothing to close
+        QVERIFY(w.openFile(writeFile(dir, "term = alacritty\n")));
+        QVERIFY(w.findChild<QAction*>("close")->isEnabled());
+        w.findChild<QAction*>("close")->trigger();
+        QCOMPARE(w.findChild<QTableWidget*>("lines")->rowCount(), 0);
+        QVERIFY(w.shortcuts().lines().isEmpty());
+        QVERIFY(!w.findChild<QAction*>("save")->isEnabled());
+        QVERIFY(!w.findChild<QAction*>("close")->isEnabled());
+    }
+
+    void closingAsksBeforeLosingChanges() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        QVERIFY(w.openFile(writeFile(dir, "term = alacritty\n")));
+        w.setModified(true);
+        int asked = 0;
+        w.setAskDiscard([&] { ++asked; return false; });
+        QVERIFY(!w.closeFile()); // refused: the file and its changes stay
+        QCOMPARE(w.findChild<QTableWidget*>("lines")->rowCount(), 1);
+        QVERIFY(w.isModified());
+        w.setAskDiscard([&] { ++asked; return true; });
+        QVERIFY(w.closeFile());
+        QCOMPARE(w.findChild<QTableWidget*>("lines")->rowCount(), 0);
+        QVERIFY(!w.isModified());
+        QCOMPARE(asked, 2);
+    }
+    // } REQ-11
 
 private:
     static QByteArray readFile(const QString& path) {
