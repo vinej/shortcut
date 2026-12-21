@@ -35,6 +35,9 @@
     <message><source>&amp;Edit the shortcut...</source><translation>&amp;Modifier le raccourci...</translation></message>
     <message><source>Edit the shortcut</source><translation>Modifier le raccourci</translation></message>
     <message><source>The shortcut cannot be changed.</source><translation>Le raccourci ne peut pas être modifié.</translation></message>
+    <message><source>&amp;Remove the shortcut...</source><translation>&amp;Supprimer le raccourci...</translation></message>
+    <message><source>Remove the shortcut</source><translation>Supprimer le raccourci</translation></message>
+    <message><source>Remove the shortcut &apos;%1&apos; = &apos;%2&apos;?</source><translation>Supprimer le raccourci « %1 » = « %2 » ?</translation></message>
     <message><source>&amp;Language</source><translation>&amp;Langue</translation></message>
     <message><source>&amp;Help</source><translation>&amp;Aide</translation></message>
     <message><source>&amp;About %1</source><translation>À &amp;propos de %1</translation></message>

@@ -75,3 +75,6 @@ program_test(add_shortcut_test tests/ui/AddShortcutTest.cpp)
 # REQ-08 {
 program_test(edit_shortcut_test tests/ui/EditShortcutTest.cpp)
 # } REQ-08
+# REQ-09 {
+program_test(remove_shortcut_test tests/ui/RemoveShortcutTest.cpp)
+# } REQ-09

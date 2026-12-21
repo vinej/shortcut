@@ -1,5 +1,6 @@
 // The Edit menu's actions of the window: a comment line (REQ-07) or a shortcut (REQ-06) added to the file open, at the
-// selected row, the selected shortcut edited (REQ-08). Apart from MainWindow.cpp to keep the files small (QTC-03).
+// selected row, the selected shortcut edited (REQ-08) or removed (REQ-09). Apart from MainWindow.cpp to keep the files
+// small (QTC-03).
 #include "ui/MainWindow.h"
 
 #include "app/Errors.h"
@@ -7,6 +8,7 @@
 
 #include <QItemSelectionModel>
 #include <QMenuBar>
+#include <QMessageBox>
 #include <QTableWidget>
 
 namespace ui {
@@ -30,13 +32,29 @@ void MainWindow::buildEdit() {
         if (editShortcut_->isEnabled()) editSelected();
     });
     // } REQ-08
+    // REQ-09 { the selected shortcut removed, once the user confirms }
+    removeShortcut_ = edit_->addAction(QString(), QKeySequence(Qt::Key_Delete), this, &MainWindow::removeSelected);
+    removeShortcut_->setObjectName("remove_shortcut");
+    removeShortcut_->setEnabled(false);
+    askRemoveShortcut_ = [this](const Shortcut& s) {
+        return QMessageBox::question(this, tr("Remove the shortcut"),
+                                     tr("Remove the shortcut '%1' = '%2'?").arg(s.first, s.second),
+                                     QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
+    };
+    // } REQ-09
 }
 // } QTC-10
 
+// the row selected, -1 when none (REQ-08, REQ-09)
+int MainWindow::selectedRow() const {
+    const QModelIndexList selected = lines_->selectionModel()->selectedRows();
+    return selected.isEmpty() ? -1 : selected.first().row();
+}
+
 // where a line is added: the selected row, the others moving down; nothing selected: at the end (REQ-07, REQ-06)
 int MainWindow::insertionRow() const {
-    const QModelIndexList selected = lines_->selectionModel()->selectedRows();
-    return selected.isEmpty() ? lines_->rowCount() : selected.first().row();
+    const int row = selectedRow();
+    return row < 0 ? lines_->rowCount() : row;
 }
 
 // REQ-07 {
@@ -82,9 +100,8 @@ bool MainWindow::addShortcut(const QString& name, const QString& action) {
 // REQ-08 {
 // the selected shortcut edited, its name and action shown first; a comment or another line is not a shortcut to edit
 void MainWindow::editSelected() {
-    const QModelIndexList selected = lines_->selectionModel()->selectedRows();
-    if (selected.isEmpty()) return;
-    const int row = selected.first().row();
+    const int row = selectedRow();
+    if (row < 0) return;
     const app::ShortcutFile::Line& line = shortcuts_.lines().at(row);
     if (line.kind != app::ShortcutFile::Kind::Shortcut) return;
     if (const std::optional<Shortcut> entered = askEditShortcut_({line.name, line.action}))
@@ -111,5 +128,25 @@ bool MainWindow::editShortcut(int row, const QString& name, const QString& actio
     return true;
 }
 // } REQ-08
+
+// REQ-09 {
+// the selected shortcut removed once the user confirms; a comment or another line is not a shortcut to remove
+void MainWindow::removeSelected() {
+    const int row = selectedRow();
+    if (row < 0) return;
+    const app::ShortcutFile::Line& line = shortcuts_.lines().at(row);
+    if (line.kind != app::ShortcutFile::Kind::Shortcut) return;
+    if (askRemoveShortcut_({line.name, line.action})) removeShortcut(row);
+}
+
+// the row now at its place selected (the last one when it was the last); then something is not saved (QTC-11)
+bool MainWindow::removeShortcut(int row) {
+    if (!onDisk_ || !shortcuts_.removeShortcut(row)) return false;
+    showLines();
+    if (lines_->rowCount() > 0) lines_->selectRow(qMin(row, lines_->rowCount() - 1));
+    setModified(true);
+    return true;
+}
+// } REQ-09
 
 } // namespace ui

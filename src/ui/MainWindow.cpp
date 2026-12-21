@@ -123,6 +123,7 @@ void MainWindow::translate() {
     addComment_->setText(tr("Add a &comment...")); // REQ-07
     addShortcut_->setText(tr("Add a &shortcut...")); // REQ-06
     editShortcut_->setText(tr("&Edit the shortcut...")); // REQ-08
+    removeShortcut_->setText(tr("&Remove the shortcut...")); // REQ-09
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
         a->setText(a->data() == "fr" ? QString("Français") : QString("English")); // each language by its own name
@@ -276,13 +277,14 @@ bool MainWindow::closeFile() {
 // } REQ-11
 
 // the actions that need a file open: saved (REQ-10), closed (REQ-11), a comment (REQ-07) or a shortcut (REQ-06) added,
-// a shortcut edited (REQ-08)
+// a shortcut edited (REQ-08) or removed (REQ-09)
 void MainWindow::setFileOpen(bool open) {
     save_->setEnabled(open);
     close_->setEnabled(open);
     addComment_->setEnabled(open);
     addShortcut_->setEnabled(open);
     editShortcut_->setEnabled(open);
+    removeShortcut_->setEnabled(open);
 }
 
 // the Edit menu's actions are in MainWindowEdit.cpp (QTC-03)

@@ -115,4 +115,14 @@ void ShortcutFile::insertShortcut(qsizetype index, const QString& name, const QS
 }
 // } REQ-06
 
+// REQ-09 {
+// only a shortcut line is removed; a file left without lines writes nothing, not a lone newline
+bool ShortcutFile::removeShortcut(qsizetype index) {
+    if (index < 0 || index >= lines_.size() || lines_.at(index).kind != Kind::Shortcut) return false;
+    lines_.removeAt(index);
+    if (lines_.isEmpty()) endsWithNewline_ = false;
+    return true;
+}
+// } REQ-09
+
 } // namespace app

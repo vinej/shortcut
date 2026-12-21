@@ -60,6 +60,12 @@ public:
     void insertShortcut(qsizetype index, const QString& name, const QString& action);
     // } REQ-06
 
+    // REQ-09 {
+    /// Removes the shortcut at `index` (a Shortcut line; any other line is kept); the other lines stay as read. A file
+    /// left without lines is empty, without a last newline. False when `index` is not a shortcut line.
+    bool removeShortcut(qsizetype index);
+    // } REQ-09
+
 private:
     QList<Line> lines_;
     bool endsWithNewline_ = false;

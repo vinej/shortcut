@@ -1,7 +1,7 @@
 // REQ-02: a shortcut file is read line by line (shortcut, comment, empty line) and saved with its comments, its
 // empty lines and the order of its lines kept. REQ-03: a new file starts with its description as comment lines.
 // REQ-07: a comment line added where asked, its # written by the program. REQ-06: a shortcut added once it follows
-// the JYVUX rules.
+// the JYVUX rules. REQ-09: a shortcut removed, the other lines kept.
 #include "app/ShortcutFile.h"
 
 #include <QFile>
@@ -133,6 +133,25 @@ private slots:
         QCOMPARE(empty.text(), QString("term = alacritty\n"));
     }
     // } REQ-06
+
+    // REQ-09 {
+    void aShortcutIsRemovedTheOtherLinesKept() {
+        app::ShortcutFile file = app::ShortcutFile::parse("# keys\nterm = xterm\n\nmail=thunderbird\n");
+        QVERIFY(!file.removeShortcut(0)); // a comment
+        QVERIFY(!file.removeShortcut(2)); // an empty line
+        QVERIFY(!file.removeShortcut(4));
+        QVERIFY(!file.removeShortcut(-1));
+        QVERIFY(file.removeShortcut(1));
+        QCOMPARE(file.text(), QString("# keys\n\nmail=thunderbird\n"));
+    }
+
+    void theLastShortcutRemovedLeavesAnEmptyFile() {
+        app::ShortcutFile file = app::ShortcutFile::parse("term = xterm\n");
+        QVERIFY(file.removeShortcut(0));
+        QVERIFY(file.lines().isEmpty());
+        QCOMPARE(file.text(), QString());
+    }
+    // } REQ-09
 };
 
 QTEST_GUILESS_MAIN(ShortcutFileTest)
