@@ -13,6 +13,10 @@
     <message><source>Name</source><translation>Nom</translation></message>
     <message><source>Action</source><translation>Action</translation></message>
     <message><source>&amp;File</source><translation>&amp;Fichier</translation></message>
+    <message><source>New shortcut file</source><translation>Nouveau fichier de raccourcis</translation></message>
+    <message><source>Description of the file:</source><translation>Description du fichier :</translation></message>
+    <message><source>&amp;New...</source><translation>&amp;Nouveau...</translation></message>
+    <message><source>The shortcut file cannot be created.</source><translation>Le fichier de raccourcis ne peut pas être créé.</translation></message>
     <message><source>&amp;Open...</source><translation>&amp;Ouvrir...</translation></message>
     <message><source>The shortcut file cannot be opened.</source><translation>Le fichier de raccourcis ne peut pas être ouvert.</translation></message>
     <message><source>&amp;Quit</source><translation>&amp;Quitter</translation></message>

@@ -37,6 +37,12 @@ public:
     SafeFile::Written write(SafeFile& file, QString* error, bool force = false) const;
     // } REQ-02
 
+    // REQ-03 {
+    /// A new file holding only `description`, one comment line per line of it, each starting with # ("# " + the
+    /// line, "#" alone for an empty line); ends with a newline. An empty description gives an empty file.
+    static ShortcutFile withDescription(const QString& description);
+    // } REQ-03
+
 private:
     QList<Line> lines_;
     bool endsWithNewline_ = false;

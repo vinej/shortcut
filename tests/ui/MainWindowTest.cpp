@@ -1,6 +1,7 @@
 // The window: every action in a menu with its shortcut (QTC-10); the About box gives the versions (QTC-06); the
 // language changed live (QTC-09); a change not saved never lost without asking (QTC-11); an error shown never
-// closes the window (QTC-05); a shortcut file opened shows its lines in their order (REQ-04).
+// closes the window (QTC-05); a shortcut file opened shows its lines in their order (REQ-04); a new file starts with
+// its description as comment lines (REQ-03).
 #include "app/Errors.h"
 #include "app/Language.h"
 #include "ui/MainWindow.h"
@@ -145,6 +146,57 @@ private slots:
         QCOMPARE(w.findChild<QTableWidget*>("lines")->rowCount(), 0);
     }
     // } REQ-04
+
+    // REQ-03 {
+    void newWritesTheDescriptionAsCommentsAndShowsTheFile() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        const QString path = dir.path() + "/new.conf";
+        w.setAskDescription([] { return std::optional<QString>("My keys\nfor the desktop"); });
+        w.setAskNewPath([&] { return path; });
+        w.findChild<QAction*>("new")->trigger();
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(f.readAll()), QString("# My keys\n# for the desktop\n"));
+        auto* table = w.findChild<QTableWidget*>("lines");
+        QCOMPARE(table->rowCount(), 2);
+        QCOMPARE(table->item(0, 0)->text(), QString("# My keys"));
+        QCOMPARE(table->columnSpan(0, 0), 2);
+        QVERIFY(!w.isModified());
+    }
+
+    void aCancelledDescriptionOrPathCreatesNothing() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        const QString path = dir.path() + "/new.conf";
+        int chosen = 0;
+        w.setAskDescription([] { return std::optional<QString>(); });
+        w.setAskNewPath([&] { ++chosen; return path; });
+        w.findChild<QAction*>("new")->trigger();
+        QCOMPARE(chosen, 0);
+        w.setAskDescription([] { return std::optional<QString>("My keys"); });
+        w.setAskNewPath([] { return QString(); });
+        w.findChild<QAction*>("new")->trigger();
+        QVERIFY(!QFile::exists(path));
+        QCOMPARE(w.findChild<QTableWidget*>("lines")->rowCount(), 0);
+    }
+
+    void newAsksBeforeLosingChanges() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        int asked = 0, described = 0;
+        w.setAskDiscard([&] { ++asked; return false; });
+        w.setAskDescription([&] { ++described; return std::optional<QString>("My keys"); });
+        w.setModified(true);
+        w.findChild<QAction*>("new")->trigger();
+        QCOMPARE(asked, 1);
+        QCOMPARE(described, 0); // refused: nothing made
+        QVERIFY(w.isModified());
+    }
+    // } REQ-03
 
 private:
     static QString writeFile(const QTemporaryDir& dir, const QByteArray& text) {

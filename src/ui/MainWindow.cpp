@@ -8,6 +8,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QTableWidget>
@@ -21,6 +22,15 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
                                      QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Discard;
     };
     askOpenPath_ = [this] { return QFileDialog::getOpenFileName(this, tr("Open a shortcut file")); }; // REQ-04
+    // REQ-03 {
+    askDescription_ = [this]() -> std::optional<QString> {
+        bool ok = false;
+        const QString text = QInputDialog::getMultiLineText(this, tr("New shortcut file"),
+                                                            tr("Description of the file:"), QString(), &ok);
+        return ok ? std::optional<QString>(text) : std::nullopt;
+    };
+    askNewPath_ = [this] { return QFileDialog::getSaveFileName(this, tr("New shortcut file")); };
+    // } REQ-03
     build();
     translate();
     resize(800, 500);
@@ -38,6 +48,8 @@ void MainWindow::build() {
     setCentralWidget(lines_);
 
     file_ = menuBar()->addMenu(QString());
+    new_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_N), this, &MainWindow::create); // REQ-03
+    new_->setObjectName("new");
     open_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_O), this, &MainWindow::open); // REQ-04
     open_->setObjectName("open");
     quit_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Q), this, &QWidget::close);
@@ -73,6 +85,7 @@ void MainWindow::translate() {
     setWindowTitle(QString("%1%2").arg(manifest_.name, modified_ ? " *" : ""));
     lines_->setHorizontalHeaderLabels({tr("Name"), tr("Action")});
     file_->setTitle(tr("&File"));
+    new_->setText(tr("&New...")); // REQ-03
     open_->setText(tr("&Open..."));
     quit_->setText(tr("&Quit"));
     languages_->setTitle(tr("&Language"));
@@ -162,5 +175,33 @@ void MainWindow::showLines() {
     }
 }
 // } REQ-04
+
+// REQ-03 {
+// a new shortcut file: what is not saved is not lost without asking, its description written as comment lines at its
+// start, then it is the file open
+void MainWindow::create() {
+    if (!mayDiscard()) return;
+    const std::optional<QString> description = askDescription_();
+    if (!description) return;
+    const QString path = askNewPath_();
+    if (!path.isEmpty()) newFile(path, *description);
+}
+
+bool MainWindow::newFile(const QString& path, const QString& description) {
+    auto onDisk = std::make_unique<app::SafeFile>(path);
+    const app::ShortcutFile made = app::ShortcutFile::withDescription(description);
+    QString error;
+    // forced: the path was chosen, and an existing file's overwrite confirmed, by the user
+    if (made.write(*onDisk, &error, true) != app::SafeFile::Written::Done) {
+        app::showError(this, tr("The shortcut file cannot be created."), error);
+        return false; // what was open stays
+    }
+    onDisk_ = std::move(onDisk);
+    shortcuts_ = made;
+    showLines();
+    setModified(false);
+    return true;
+}
+// } REQ-03
 
 } // namespace ui

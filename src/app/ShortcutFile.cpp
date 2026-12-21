@@ -64,4 +64,17 @@ SafeFile::Written ShortcutFile::write(SafeFile& file, QString* error, bool force
 }
 // } REQ-02
 
+// REQ-03 {
+// the description at the start of the file, as comment lines
+ShortcutFile ShortcutFile::withDescription(const QString& description) {
+    QString text = description;
+    text.remove('\r');
+    while (text.endsWith('\n')) text.chop(1);
+    if (text.trimmed().isEmpty()) return ShortcutFile();
+    QStringList comments;
+    for (const QString& line : text.split('\n')) comments.append(line.isEmpty() ? QString("#") : "# " + line);
+    return parse(comments.join('\n') + '\n');
+}
+// } REQ-03
+
 } // namespace app
