@@ -20,7 +20,14 @@ add_library(program STATIC
     src/app/Backups.cpp src/app/Backups.h
     src/app/SafeFile.cpp src/app/SafeFile.h
     src/app/Language.cpp src/app/Language.h
+    # REQ-02 {
+    src/app/ShortcutFile.cpp src/app/ShortcutFile.h
+    # } REQ-02
     src/ui/MainWindow.cpp src/ui/MainWindow.h
+    # REQ-06 {
+    src/ui/MainWindowEdit.cpp
+    src/ui/ShortcutDialog.cpp src/ui/ShortcutDialog.h
+    # } REQ-06
 )
 target_include_directories(program PUBLIC src)
 target_link_libraries(program PUBLIC Qt6::Widgets)
@@ -56,3 +63,24 @@ program_test(language_test tests/app/LanguageTest.cpp)
 program_test(main_window_test tests/ui/MainWindowTest.cpp)
 program_test(file_size_test tests/FileSizeTest.cpp)
 # } QTC-12
+# REQ-02 {
+program_test(shortcut_file_test tests/app/ShortcutFileTest.cpp)
+# } REQ-02
+# REQ-07 {
+program_test(comment_test tests/ui/CommentTest.cpp)
+# } REQ-07
+# REQ-06 {
+program_test(add_shortcut_test tests/ui/AddShortcutTest.cpp)
+# } REQ-06
+# REQ-08 {
+program_test(edit_shortcut_test tests/ui/EditShortcutTest.cpp)
+# } REQ-08
+# REQ-09 {
+program_test(remove_shortcut_test tests/ui/RemoveShortcutTest.cpp)
+# } REQ-09
+# REQ-05 {
+program_test(invalid_file_test tests/ui/InvalidFileTest.cpp)
+# } REQ-05
+# REQ-12 {
+program_test(remove_comment_test tests/ui/RemoveCommentTest.cpp)
+# } REQ-12
