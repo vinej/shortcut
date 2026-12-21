@@ -43,6 +43,12 @@ public:
     static ShortcutFile withDescription(const QString& description);
     // } REQ-03
 
+    // REQ-07 {
+    /// Inserts at `index` (0 to the number of lines: at the end) a comment line holding `text`, the # written by the
+    /// program as for a description (REQ-03); a text over several lines stays one line, its ends of line as spaces.
+    void insertComment(qsizetype index, const QString& text);
+    // } REQ-07
+
 private:
     QList<Line> lines_;
     bool endsWithNewline_ = false;

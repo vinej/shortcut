@@ -25,6 +25,10 @@
     <message><source>The shortcut file cannot be saved.</source><translation>Le fichier de raccourcis ne peut pas être enregistré.</translation></message>
     <message><source>&amp;Close</source><translation>&amp;Fermer</translation></message>
     <message><source>&amp;Quit</source><translation>&amp;Quitter</translation></message>
+    <message><source>&amp;Edit</source><translation>É&amp;dition</translation></message>
+    <message><source>Add a &amp;comment...</source><translation>Ajouter un &amp;commentaire...</translation></message>
+    <message><source>Add a comment</source><translation>Ajouter un commentaire</translation></message>
+    <message><source>Comment (the # is written for you):</source><translation>Commentaire (le # est écrit pour vous) :</translation></message>
     <message><source>&amp;Language</source><translation>&amp;Langue</translation></message>
     <message><source>&amp;Help</source><translation>&amp;Aide</translation></message>
     <message><source>&amp;About %1</source><translation>À &amp;propos de %1</translation></message>

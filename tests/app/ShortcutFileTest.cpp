@@ -1,5 +1,6 @@
 // REQ-02: a shortcut file is read line by line (shortcut, comment, empty line) and saved with its comments, its
 // empty lines and the order of its lines kept. REQ-03: a new file starts with its description as comment lines.
+// REQ-07: a comment line added where asked, its # written by the program.
 #include "app/ShortcutFile.h"
 
 #include <QFile>
@@ -86,6 +87,23 @@ private slots:
         QCOMPARE(ShortcutFile::withDescription("").text(), QString());
     }
     // } REQ-03
+
+    // REQ-07 {
+    void aCommentIsInsertedWithItsHash() {
+        auto file = ShortcutFile::parse("term = alacritty\nmail = thunderbird");
+        file.insertComment(1, "my mail");
+        file.insertComment(3, "");
+        file.insertComment(0, "two\r\nlines");
+        QCOMPARE(file.text(), QString("# two lines\nterm = alacritty\n# my mail\nmail = thunderbird\n#"));
+        QCOMPARE(file.lines()[2].kind, ShortcutFile::Kind::Comment);
+    }
+
+    void aCommentInAnEmptyFileEndsWithANewline() {
+        ShortcutFile file;
+        file.insertComment(0, "my keys");
+        QCOMPARE(file.text(), QString("# my keys\n"));
+    }
+    // } REQ-07
 };
 
 QTEST_GUILESS_MAIN(ShortcutFileTest)

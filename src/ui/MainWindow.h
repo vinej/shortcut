@@ -1,6 +1,7 @@
 // The program's window: its menus (QTC-10), its About box (QTC-06), the display language changed live (QTC-09), a
 // change not saved never lost without asking (QTC-11), a JYVUX shortcut file opened and shown (REQ-04), a new one
-// made with its description (REQ-03), the file open saved (REQ-10), then closed (REQ-11).
+// made with its description (REQ-03), a comment line added to it (REQ-07), the file open saved (REQ-10), then closed
+// (REQ-11).
 #pragma once
 
 #include "app/Manifest.h"
@@ -68,6 +69,14 @@ public:
     /// false when the user keeps them.
     bool closeFile();
 
+    // REQ-07 {
+    /// Asks the text of a comment to add (a dialog; the tests give their own); nullopt: cancelled, nothing added.
+    void setAskComment(std::function<std::optional<QString>()> ask) { askComment_ = std::move(ask); }
+    /// Adds a comment line holding `text` at the selected row (the others move down; nothing selected: at the end),
+    /// the # written by the program; the window is then modified. False when no file is open.
+    bool addComment(const QString& text);
+    // } REQ-07
+
 protected:
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
@@ -78,7 +87,9 @@ private:
     void about();
     void open();
     void create(); // REQ-03
+    void comment(); // REQ-07
     void showLines();
+    void setFileOpen(bool open);
 
     app::Manifest manifest_;
     app::Language* language_;
@@ -88,6 +99,7 @@ private:
     std::function<std::optional<QString>()> askDescription_; // REQ-03
     std::function<QString()> askNewPath_;                     // REQ-03
     std::function<bool()> askOverwrite_;                      // REQ-10
+    std::function<std::optional<QString>()> askComment_;      // REQ-07
     QString backups_;                                         // REQ-10
     int keepBackups_ = 0;                                     // REQ-10
     std::unique_ptr<app::SafeFile> onDisk_; // REQ-04: the file open, read through SafeFile (QTC-07)
@@ -98,6 +110,8 @@ private:
     QAction* open_ = nullptr;
     QAction* save_ = nullptr; // REQ-10
     QAction* close_ = nullptr; // REQ-11
+    QMenu* edit_ = nullptr;          // REQ-07
+    QAction* addComment_ = nullptr;  // REQ-07
     QMenu* languages_ = nullptr;
     QMenu* help_ = nullptr;
     QAction* quit_ = nullptr;

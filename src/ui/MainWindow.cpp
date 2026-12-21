@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QLineEdit>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QTableWidget>
@@ -36,6 +37,14 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
                                      tr("The shortcut file changed on the disk since it was read. Overwrite it?"),
                                      QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
     };
+    // REQ-07 {
+    askComment_ = [this]() -> std::optional<QString> {
+        bool ok = false;
+        const QString text = QInputDialog::getText(this, tr("Add a comment"), tr("Comment (the # is written for you):"),
+                                                   QLineEdit::Normal, QString(), &ok);
+        return ok ? std::optional<QString>(text) : std::nullopt;
+    };
+    // } REQ-07
     build();
     translate();
     resize(800, 500);
@@ -67,6 +76,12 @@ void MainWindow::build() {
     close_->setEnabled(false);
     quit_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Q), this, &QWidget::close);
     quit_->setObjectName("quit");
+
+    // REQ-07 { only a file open gets a comment }
+    edit_ = menuBar()->addMenu(QString());
+    addComment_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_M), this, &MainWindow::comment);
+    addComment_->setObjectName("add_comment");
+    addComment_->setEnabled(false);
 
     languages_ = menuBar()->addMenu(QString());
     languageGroup_ = new QActionGroup(this);
@@ -103,6 +118,8 @@ void MainWindow::translate() {
     save_->setText(tr("&Save")); // REQ-10
     close_->setText(tr("&Close")); // REQ-11
     quit_->setText(tr("&Quit"));
+    edit_->setTitle(tr("&Edit"));                  // REQ-07
+    addComment_->setText(tr("Add a &comment...")); // REQ-07
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
         a->setText(a->data() == "fr" ? QString("Français") : QString("English")); // each language by its own name
@@ -161,8 +178,7 @@ bool MainWindow::openFile(const QString& path) {
     onDisk_ = std::move(onDisk);
     shortcuts_ = std::move(read);
     showLines();
-    save_->setEnabled(true); // REQ-10
-    close_->setEnabled(true); // REQ-11
+    setFileOpen(true);
     setModified(false);
     return true;
 }
@@ -216,8 +232,7 @@ bool MainWindow::newFile(const QString& path, const QString& description) {
     onDisk_ = std::move(onDisk);
     shortcuts_ = made;
     showLines();
-    save_->setEnabled(true); // REQ-10
-    close_->setEnabled(true); // REQ-11
+    setFileOpen(true);
     setModified(false);
     return true;
 }
@@ -251,11 +266,35 @@ bool MainWindow::closeFile() {
     onDisk_.reset();
     shortcuts_ = app::ShortcutFile();
     showLines();
-    save_->setEnabled(false);
-    close_->setEnabled(false);
+    setFileOpen(false);
     setModified(false);
     return true;
 }
 // } REQ-11
+
+// the actions that need a file open: saved (REQ-10), closed (REQ-11), a comment added (REQ-07)
+void MainWindow::setFileOpen(bool open) {
+    save_->setEnabled(open);
+    close_->setEnabled(open);
+    addComment_->setEnabled(open);
+}
+
+// REQ-07 {
+// a comment line added at the selected row, the # written by the program; then something is not saved (QTC-11)
+void MainWindow::comment() {
+    if (const std::optional<QString> text = askComment_()) addComment(*text);
+}
+
+bool MainWindow::addComment(const QString& text) {
+    if (!onDisk_) return false;
+    const QModelIndexList selected = lines_->selectionModel()->selectedRows();
+    const int row = selected.isEmpty() ? lines_->rowCount() : selected.first().row();
+    shortcuts_.insertComment(row, text);
+    showLines();
+    lines_->selectRow(row);
+    setModified(true);
+    return true;
+}
+// } REQ-07
 
 } // namespace ui

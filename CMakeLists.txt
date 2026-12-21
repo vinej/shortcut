@@ -62,3 +62,6 @@ program_test(file_size_test tests/FileSizeTest.cpp)
 # REQ-02 {
 program_test(shortcut_file_test tests/app/ShortcutFileTest.cpp)
 # } REQ-02
+# REQ-07 {
+program_test(comment_test tests/ui/CommentTest.cpp)
+# } REQ-07

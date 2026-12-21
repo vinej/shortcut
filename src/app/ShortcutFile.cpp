@@ -24,6 +24,12 @@ ShortcutFile::Line lineOf(const QString& raw) {
     }
     return line;
 }
+
+// REQ-07 {
+// a comment line written by the program (a description's line, REQ-03, or a comment added): "# " + the text, "#" alone
+// for an empty text
+QString commentLine(const QString& text) { return text.isEmpty() ? QString("#") : "# " + text; }
+// } REQ-07
 } // namespace
 
 ShortcutFile ShortcutFile::parse(const QString& text) {
@@ -72,9 +78,20 @@ ShortcutFile ShortcutFile::withDescription(const QString& description) {
     while (text.endsWith('\n')) text.chop(1);
     if (text.trimmed().isEmpty()) return ShortcutFile();
     QStringList comments;
-    for (const QString& line : text.split('\n')) comments.append(line.isEmpty() ? QString("#") : "# " + line);
+    for (const QString& line : text.split('\n')) comments.append(commentLine(line));
     return parse(comments.join('\n') + '\n');
 }
 // } REQ-03
+
+// REQ-07 {
+// a comment line added at `index`, the # written by the program; an empty file gains its last newline
+void ShortcutFile::insertComment(qsizetype index, const QString& text) {
+    QString one = text;
+    one.remove('\r');
+    one.replace('\n', ' ');
+    if (lines_.isEmpty()) endsWithNewline_ = true;
+    lines_.insert(qBound(qsizetype(0), index, lines_.size()), lineOf(commentLine(one)));
+}
+// } REQ-07
 
 } // namespace app
