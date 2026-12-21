@@ -1,6 +1,6 @@
 // The program's window: its menus (QTC-10), its About box (QTC-06), the display language changed live (QTC-09), a
 // change not saved never lost without asking (QTC-11), a JYVUX shortcut file opened and shown (REQ-04), a new one
-// made with its description (REQ-03).
+// made with its description (REQ-03), the file open saved (REQ-10).
 #pragma once
 
 #include "app/Manifest.h"
@@ -54,6 +54,16 @@ public:
     bool newFile(const QString& path, const QString& description);
     // } REQ-03
 
+    // REQ-10 {
+    /// QTC-08: before each save, a dated copy of the file in `folder`, the last `keep` kept; empty: no copy.
+    void setBackups(const QString& folder, int keep) { backups_ = folder; keepBackups_ = keep; }
+    /// Asks whether to overwrite the file changed on the disk since it was read (a dialog; the tests give their own).
+    void setAskOverwrite(std::function<bool()> ask) { askOverwrite_ = std::move(ask); }
+    /// Writes the file open in the JYVUX format, as read but for what was edited; on an error, shows it and keeps
+    /// the changes not saved.
+    bool save();
+    // } REQ-10
+
 protected:
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
@@ -73,12 +83,16 @@ private:
     std::function<QString()> askOpenPath_;
     std::function<std::optional<QString>()> askDescription_; // REQ-03
     std::function<QString()> askNewPath_;                     // REQ-03
+    std::function<bool()> askOverwrite_;                      // REQ-10
+    QString backups_;                                         // REQ-10
+    int keepBackups_ = 0;                                     // REQ-10
     std::unique_ptr<app::SafeFile> onDisk_; // REQ-04: the file open, read through SafeFile (QTC-07)
     app::ShortcutFile shortcuts_;
     QTableWidget* lines_ = nullptr;
     QMenu* file_ = nullptr;
     QAction* new_ = nullptr; // REQ-03
     QAction* open_ = nullptr;
+    QAction* save_ = nullptr; // REQ-10
     QMenu* languages_ = nullptr;
     QMenu* help_ = nullptr;
     QAction* quit_ = nullptr;

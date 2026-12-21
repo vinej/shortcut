@@ -1,12 +1,14 @@
 // The window: every action in a menu with its shortcut (QTC-10); the About box gives the versions (QTC-06); the
 // language changed live (QTC-09); a change not saved never lost without asking (QTC-11); an error shown never
 // closes the window (QTC-05); a shortcut file opened shows its lines in their order (REQ-04); a new file starts with
-// its description as comment lines (REQ-03).
+// its description as comment lines (REQ-03); the file open saved as read, with a copy, never over a change made on
+// the disk without asking (REQ-10).
 #include "app/Errors.h"
 #include "app/Language.h"
 #include "ui/MainWindow.h"
 
 #include <QAction>
+#include <QDir>
 #include <QFile>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -198,7 +200,50 @@ private slots:
     }
     // } REQ-03
 
+    // REQ-10 {
+    void savingWritesTheFileAsReadKeepsACopyAndClearsTheMark() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        QVERIFY(!w.findChild<QAction*>("save")->isEnabled()); // no file open: nothing to save
+        const QByteArray text = "# my keys\nterm = alacritty\n\n# web = firefox\nmail=thunderbird";
+        const QString path = writeFile(dir, text);
+        w.setBackups(dir.path() + "/backups", 10);
+        QVERIFY(w.openFile(path));
+        QVERIFY(w.findChild<QAction*>("save")->isEnabled());
+        w.setModified(true);
+        w.findChild<QAction*>("save")->trigger();
+        QCOMPARE(readFile(path), text); // comments, empty lines, order and the missing last newline kept
+        QVERIFY(!w.isModified());
+        QCOMPARE(QDir(dir.path() + "/backups").entryList(QDir::Files).size(), 1); // QTC-08
+    }
+
+    void aFileChangedOnTheDiskIsNotOverwrittenWithoutAsking() {
+        QTemporaryDir dir;
+        app::Language language(dir.path() + "/settings.ini");
+        ui::MainWindow w(sample(), &language);
+        const QString path = writeFile(dir, "term = alacritty\n");
+        QVERIFY(w.openFile(path));
+        writeFile(dir, "term = kitty\n"); // changed by another program
+        w.setModified(true);
+        int asked = 0;
+        w.setAskOverwrite([&] { ++asked; return false; });
+        QVERIFY(!w.save());
+        QCOMPARE(readFile(path), QByteArray("term = kitty\n"));
+        QVERIFY(w.isModified());
+        w.setAskOverwrite([&] { ++asked; return true; });
+        QVERIFY(w.save());
+        QCOMPARE(readFile(path), QByteArray("term = alacritty\n"));
+        QVERIFY(!w.isModified());
+        QCOMPARE(asked, 2);
+    }
+    // } REQ-10
+
 private:
+    static QByteArray readFile(const QString& path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
     static QString writeFile(const QTemporaryDir& dir, const QByteArray& text) {
         const QString path = dir.path() + "/keys.conf";
         QFile f(path);

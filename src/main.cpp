@@ -41,6 +41,7 @@ int main(int argc, char* argv[]) {
     app::Language language(app::paths::settingsFile()); // QTC-09 { the user's choice, or the data language }
     language.apply(language.chosen(manifest.dataLanguage)); // } QTC-09
     ui::MainWindow window(manifest, &language);
+    window.setBackups(app::paths::dataFolder() + "/backups", 10); // REQ-10, QTC-08: before each save, a dated copy
     window.show();
     return QApplication::exec();
 }

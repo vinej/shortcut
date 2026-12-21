@@ -31,6 +31,11 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
     };
     askNewPath_ = [this] { return QFileDialog::getSaveFileName(this, tr("New shortcut file")); };
     // } REQ-03
+    askOverwrite_ = [this] { // REQ-10
+        return QMessageBox::question(this, tr("File changed on the disk"),
+                                     tr("The shortcut file changed on the disk since it was read. Overwrite it?"),
+                                     QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
+    };
     build();
     translate();
     resize(800, 500);
@@ -52,6 +57,10 @@ void MainWindow::build() {
     new_->setObjectName("new");
     open_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_O), this, &MainWindow::open); // REQ-04
     open_->setObjectName("open");
+    // REQ-10 { only a file open is saved }
+    save_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_S), this, &MainWindow::save);
+    save_->setObjectName("save");
+    save_->setEnabled(false);
     quit_ = file_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Q), this, &QWidget::close);
     quit_->setObjectName("quit");
 
@@ -87,6 +96,7 @@ void MainWindow::translate() {
     file_->setTitle(tr("&File"));
     new_->setText(tr("&New...")); // REQ-03
     open_->setText(tr("&Open..."));
+    save_->setText(tr("&Save")); // REQ-10
     quit_->setText(tr("&Quit"));
     languages_->setTitle(tr("&Language"));
     for (QAction* a : languageGroup_->actions()) {
@@ -146,6 +156,7 @@ bool MainWindow::openFile(const QString& path) {
     onDisk_ = std::move(onDisk);
     shortcuts_ = std::move(read);
     showLines();
+    save_->setEnabled(true); // REQ-10
     setModified(false);
     return true;
 }
@@ -199,9 +210,31 @@ bool MainWindow::newFile(const QString& path, const QString& description) {
     onDisk_ = std::move(onDisk);
     shortcuts_ = made;
     showLines();
+    save_->setEnabled(true); // REQ-10
     setModified(false);
     return true;
 }
 // } REQ-03
+
+// REQ-10 {
+// the file open written in the JYVUX format (REQ-02: as read but for what was edited), a dated copy kept first
+// (QTC-08); a file changed on the disk since it was read is not overwritten without asking (QTC-07)
+bool MainWindow::save() {
+    if (!onDisk_) return false;
+    if (!backups_.isEmpty()) onDisk_->keepCopies(backups_, keepBackups_);
+    QString error;
+    app::SafeFile::Written written = shortcuts_.write(*onDisk_, &error);
+    if (written == app::SafeFile::Written::ChangedOnDisk) {
+        if (!askOverwrite_()) return false; // nothing written, the changes stay
+        written = shortcuts_.write(*onDisk_, &error, true);
+    }
+    if (written != app::SafeFile::Written::Done) {
+        app::showError(this, tr("The shortcut file cannot be saved."), error);
+        return false; // the changes not saved stay
+    }
+    setModified(false);
+    return true;
+}
+// } REQ-10
 
 } // namespace ui
