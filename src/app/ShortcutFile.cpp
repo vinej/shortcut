@@ -100,9 +100,11 @@ ShortcutFile::Problem ShortcutFile::check(const QString& name, const QString& ac
     const QString n = name.trimmed();
     const QString a = action.trimmed();
     if (n.contains('\n') || n.contains('\r') || a.contains('\n') || a.contains('\r')) return Problem::LineBreak;
+    if (n.contains('\t') || a.contains('\t')) return Problem::HasTab; // REQ-05
     if (n.isEmpty()) return Problem::EmptyName;
     if (n.startsWith('#')) return Problem::NameStartsWithHash; // the line would be a comment
     if (n.contains('=')) return Problem::NameHasEqualSign;     // the line is split at its first =
+    if (n.contains(' ')) return Problem::NameHasSpace;         // REQ-05: the name is one word
     if (a.isEmpty()) return Problem::EmptyAction;
     return Problem::None;
 }
@@ -124,5 +126,23 @@ bool ShortcutFile::removeShortcut(qsizetype index) {
     return true;
 }
 // } REQ-09
+
+// REQ-05 {
+// the rules of a line are those of a shortcut added (check, REQ-06); a line without = is no shortcut at all
+ShortcutFile::Error ShortcutFile::firstError() const {
+    for (qsizetype i = 0; i < lines_.size(); ++i) {
+        const Line& line = lines_.at(i);
+        if (line.kind == Kind::Comment || line.kind == Kind::Empty) continue;
+        const qsizetype eq = line.raw.indexOf('=');
+        // check trims its name and action: a return or a tab at an end of the line is refused here
+        const Problem problem = line.raw.contains('\r') ? Problem::LineBreak
+                                : line.raw.contains('\t') ? Problem::HasTab
+                                : eq < 0                  ? Problem::NoEqualSign
+                                                          : check(line.raw.left(eq), line.raw.mid(eq + 1));
+        if (problem != Problem::None) return {i + 1, problem};
+    }
+    return {};
+}
+// } REQ-05
 
 } // namespace app

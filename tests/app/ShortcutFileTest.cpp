@@ -1,7 +1,8 @@
 // REQ-02: a shortcut file is read line by line (shortcut, comment, empty line) and saved with its comments, its
 // empty lines and the order of its lines kept. REQ-03: a new file starts with its description as comment lines.
 // REQ-07: a comment line added where asked, its # written by the program. REQ-06: a shortcut added once it follows
-// the JYVUX rules. REQ-09: a shortcut removed, the other lines kept.
+// the JYVUX rules. REQ-09: a shortcut removed, the other lines kept. REQ-05: the first line of a file breaking the
+// JYVUX rules, with its number.
 #include "app/ShortcutFile.h"
 
 #include <QFile>
@@ -117,6 +118,8 @@ private slots:
         QCOMPARE(ShortcutFile::check("term", "  "), P::EmptyAction);
         QCOMPARE(ShortcutFile::check("term", "one\ntwo"), P::LineBreak);
         QCOMPARE(ShortcutFile::check("te\rrm", "alacritty"), P::LineBreak);
+        QCOMPARE(ShortcutFile::check("my term", "alacritty"), P::NameHasSpace); // REQ-05
+        QCOMPARE(ShortcutFile::check("term", "a\tb"), P::HasTab);              // REQ-05
     }
 
     void aShortcutIsInsertedAndReadsBackTheSame() {
@@ -152,6 +155,32 @@ private slots:
         QCOMPARE(file.text(), QString());
     }
     // } REQ-09
+
+    // REQ-05 {
+    void aFileFollowingTheRulesHasNoError() {
+        const auto file = ShortcutFile::parse("# my keys\n\n   \nterm = alacritty\nmail=thunderbird\n  calc =  echo 1+1=2  \n"
+                                              "#not a = rule\n");
+        QCOMPARE(file.firstError().line, qsizetype(0));
+        QCOMPARE(file.firstError().problem, ShortcutFile::Problem::None);
+        QCOMPARE(ShortcutFile().firstError().problem, ShortcutFile::Problem::None);
+    }
+
+    void theFirstLineBreakingTheRulesIsGivenWithItsNumber() {
+        using P = ShortcutFile::Problem;
+        const auto error = [](const char* text) { return ShortcutFile::parse(text).firstError(); };
+        QCOMPARE(error("# keys\nterm = alacritty\nnot a shortcut\nx\n").line, qsizetype(3));
+        QCOMPARE(error("# keys\nterm = alacritty\nnot a shortcut\n").problem, P::NoEqualSign);
+        QCOMPARE(error("a = b\n = alacritty\n").problem, P::EmptyName);
+        QCOMPARE(error("a = b\n = alacritty\n").line, qsizetype(2));
+        QCOMPARE(error("my term = alacritty\n").problem, P::NameHasSpace);
+        QCOMPARE(error("term =   \n").problem, P::EmptyAction);
+        QCOMPARE(error("term = a\tb\n").problem, P::HasTab);
+        QCOMPARE(error("term = ab\t\n").problem, P::HasTab);
+        QCOMPARE(error("term = alacritty\r\n").problem, P::LineBreak);
+        QCOMPARE(error(" #term = alacritty\n").problem, P::NameStartsWithHash);
+        QCOMPARE(error("a = 1\na = 2\n").problem, P::None); // a name given twice is no rule broken
+    }
+    // } REQ-05
 };
 
 QTEST_GUILESS_MAIN(ShortcutFileTest)
