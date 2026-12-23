@@ -84,3 +84,6 @@ program_test(invalid_file_test tests/ui/InvalidFileTest.cpp)
 # REQ-12 {
 program_test(remove_comment_test tests/ui/RemoveCommentTest.cpp)
 # } REQ-12
+# BUG-01 {
+program_test(field_width_test tests/ui/FieldWidthTest.cpp)
+# } BUG-01
