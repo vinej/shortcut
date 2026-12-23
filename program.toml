@@ -4,7 +4,7 @@
 name = "shortcut"
 prefix = "REQ"
 description = "Manage shortcut of JYVUIX"
-version = "0.2.0"
+version = "0.3.0"
 data_language = "en"
 default_display_language = "en"
 
