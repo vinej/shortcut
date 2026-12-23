@@ -28,6 +28,9 @@ add_library(program STATIC
     src/ui/MainWindowEdit.cpp
     src/ui/ShortcutDialog.cpp src/ui/ShortcutDialog.h
     # } REQ-06
+    # BUG-01 {
+    src/ui/FieldWidth.cpp src/ui/FieldWidth.h
+    # } BUG-01
 )
 target_include_directories(program PUBLIC src)
 target_link_libraries(program PUBLIC Qt6::Widgets)
@@ -84,3 +87,6 @@ program_test(invalid_file_test tests/ui/InvalidFileTest.cpp)
 # REQ-12 {
 program_test(remove_comment_test tests/ui/RemoveCommentTest.cpp)
 # } REQ-12
+# BUG-01 {
+program_test(field_width_test tests/ui/FieldWidthTest.cpp)
+# } BUG-01

@@ -4,9 +4,12 @@
 #include "ui/MainWindow.h"
 
 #include "app/Errors.h"
+#include "ui/FieldWidth.h"
 #include "ui/ShortcutDialog.h"
 
+#include <QInputDialog>
 #include <QItemSelectionModel>
+#include <QLineEdit>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QTableWidget>
@@ -20,6 +23,20 @@ void MainWindow::buildEdit() {
     addComment_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_M), this, &MainWindow::comment);
     addComment_->setObjectName("add_comment");
     addComment_->setEnabled(false);
+    // REQ-07 {
+    askComment_ = [this]() -> std::optional<QString> {
+        QInputDialog dialog(this);
+        dialog.setWindowTitle(tr("Add a comment"));
+        dialog.setLabelText(tr("Comment (the # is written for you):"));
+        // BUG-01 {
+        // an instance, not QInputDialog::getText, to reach its field: setTextEchoMode creates it
+        dialog.setTextEchoMode(QLineEdit::Normal);
+        if (auto* field = dialog.findChild<QLineEdit*>()) widenField(field);
+        // } BUG-01
+        if (dialog.exec() != QDialog::Accepted) return std::nullopt;
+        return dialog.textValue();
+    };
+    // } REQ-07
     // REQ-06 { a shortcut added }
     addShortcut_ = edit_->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_K), this, &MainWindow::shortcut);
     addShortcut_->setObjectName("add_shortcut");
