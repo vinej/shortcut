@@ -10,7 +10,6 @@
 #include <QFileInfo>
 #include <QHeaderView>
 #include <QInputDialog>
-#include <QLineEdit>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QTableWidget>
@@ -38,14 +37,6 @@ MainWindow::MainWindow(app::Manifest manifest, app::Language* language, QWidget*
                                      tr("The shortcut file changed on the disk since it was read. Overwrite it?"),
                                      QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
     };
-    // REQ-07 {
-    askComment_ = [this]() -> std::optional<QString> {
-        bool ok = false;
-        const QString text = QInputDialog::getText(this, tr("Add a comment"), tr("Comment (the # is written for you):"),
-                                                   QLineEdit::Normal, QString(), &ok);
-        return ok ? std::optional<QString>(text) : std::nullopt;
-    };
-    // } REQ-07
     askShortcut_ = [this] { return ShortcutDialog::ask(this, tr("Add a shortcut")); }; // REQ-06
     askEditShortcut_ = [this](const Shortcut& s) { // REQ-08
         return ShortcutDialog::ask(this, tr("Edit the shortcut"), s.first, s.second);

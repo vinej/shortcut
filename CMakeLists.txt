@@ -28,6 +28,9 @@ add_library(program STATIC
     src/ui/MainWindowEdit.cpp
     src/ui/ShortcutDialog.cpp src/ui/ShortcutDialog.h
     # } REQ-06
+    # BUG-01 {
+    src/ui/FieldWidth.cpp src/ui/FieldWidth.h
+    # } BUG-01
 )
 target_include_directories(program PUBLIC src)
 target_link_libraries(program PUBLIC Qt6::Widgets)

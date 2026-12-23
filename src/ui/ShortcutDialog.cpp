@@ -1,5 +1,7 @@
 #include "ui/ShortcutDialog.h"
 
+#include "ui/FieldWidth.h"
+
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLabel>
@@ -14,6 +16,10 @@ ShortcutDialog::ShortcutDialog(const QString& title, QWidget* parent) : QDialog(
     name_->setObjectName("shortcut_name");
     action_ = new QLineEdit(this);
     action_->setObjectName("shortcut_action");
+    // BUG-01 {
+    widenField(name_);
+    widenField(action_);
+    // } BUG-01
     problem_ = new QLabel(this);
     problem_->setObjectName("shortcut_problem");
     problem_->setWordWrap(true);
