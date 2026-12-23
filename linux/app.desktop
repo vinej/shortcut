@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=shortcut
+Comment=Manage the shortcuts of JYVUX
+Exec=shortcut
+Icon=shortcut
+Categories=Utility;
+Terminal=false
